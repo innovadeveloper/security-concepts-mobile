@@ -99,7 +99,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender cómo se representa la librería en disco y memoria.
 
-**Estado:** análisis realizado y evidencias registradas en `docs/fundamentals/F03.md`; pendiente de revisión del usuario.
+**Estado:** F03 revisado y aprobado por el usuario. Evidencias en `docs/fundamentals/F03.md`.
 
 - [x] F03.01 Estudiar procesos, espacio de direcciones, páginas, permisos R/W/X y ASLR.
 - [x] F03.02 Inspeccionar el ELF propio con `llvm-readelf -h -S -l`, `llvm-nm` y `llvm-objdump -d`.
@@ -116,12 +116,14 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** demostrar la vulnerabilidad antes de implementar controles.
 
-- [ ] F04.01 Estudiar conceptualmente hooks nativos, trampolines y redirección del flujo.
-- [ ] F04.02 Registrar el comportamiento y desensamblado original de la función propia.
-- [ ] F04.03 Realizar un experimento autorizado de instrumentación sobre `libtarget.so` para observar llamadas y modificar un resultado de prueba.
-- [ ] F04.04 Comparar las evidencias de ejecución normal, instrumentación sin modificación de la región objetivo e instrumentación que altera la región.
-- [ ] F04.05 Repetir el experimento antes de la primera operación y durante el uso de la aplicación.
-- [ ] F04.06 Conservar evidencias y procedimiento de restauración del entorno.
+**Estado:** experimento ejecutado y documentado en `docs/fundamentals/F04.md`; pendiente de revisión del usuario.
+
+- [x] F04.01 Estudiar conceptualmente hooks nativos, trampolines y redirección del flujo.
+- [x] F04.02 Registrar el comportamiento y desensamblado original de la función propia.
+- [x] F04.03 Realizar un experimento autorizado de instrumentación sobre `libtarget.so` para observar llamadas y modificar un resultado de prueba.
+- [x] F04.04 Comparar las evidencias de ejecución normal, instrumentación sin modificación de la región objetivo e instrumentación que altera la región.
+- [x] F04.05 Repetir el experimento antes de la primera operación y durante el uso de la aplicación.
+- [x] F04.06 Conservar evidencias y procedimiento de restauración del entorno.
 
 **Entregable:** informe de vulnerabilidad reproducible sobre la app propia, sin verificador activo.
 

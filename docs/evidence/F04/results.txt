@@ -1,0 +1,16 @@
+# Extractos de salidas observadas en consola; transcritos de las ejecuciones del 23-12-2026.
+# Muestra, sin Interceptor:
+mode=sample before=ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+mode=sample ready =ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+# Hook de observación durante uso:
+mode=observe before=ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+mode=observe ready =4c8e1216fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+input=5 original=20 delivered=20
+# Hook de sustitución durante uso:
+mode=replace before=ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+mode=replace ready =4c8e1216fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+input=5 original=20 delivered=777
+# Hook en proceso nuevo, antes de pulsar Calcular:
+mode=replace before=ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+mode=replace ready =4c6a9a16fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9
+input=5 original=20 delivered=777

@@ -9,3 +9,5 @@
 # Android SDK CMake: 3.22.1 fijado en Gradle; compilación nativa pendiente
 # Plantilla generada: Gradle 9.3.1, Android Gradle Plugin 9.1.0, Kotlin 2.4.0; compilación pendiente.
 # F02: integration_test incluido en Flutter 3.47.9; dependencias de Dart detalladas en pubspec.lock.
+# F04 herramientas aisladas: Python 3.13, frida==17.26.0, frida-tools==14.13.2
+# frida-server Android arm64: 17.26.0; instalar desde la publicación oficial de Frida.
