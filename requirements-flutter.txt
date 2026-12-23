@@ -1,0 +1,9 @@
+# Inventario para reproducir F01; no es un archivo de requisitos de pip.
+# Versiones observadas en la máquina inicial, no instalaciones realizadas por el agente.
+# Flutter SDK: 3.47.9 (metadatos de caché; ejecución pendiente)
+# Dart SDK incluido con Flutter: 3.13.7
+# Java: JetBrains Runtime OpenJDK 17.0.12
+# Android SDK Platform-Tools: 35.0.2
+# Android NDK: 28.2.13676358 presente; selección y compatibilidad pendientes
+# Android SDK CMake: 3.22.1 presente; selección y compatibilidad pendientes
+# Versiones definitivas de Gradle, Android Gradle Plugin y componentes adicionales: pendientes de validación.
