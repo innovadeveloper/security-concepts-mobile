@@ -149,7 +149,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** verificar una región de código de la librería propia.
 
-**Estado:** implementación y pruebas en debug ARM64 realizadas; pendiente de revisión del usuario. Release devuelve `ERROR` porque no tiene referencia específica. Evidencias y límites en `docs/fundamentals/F06.md`.
+**Estado:** F06 revisado y aprobado por el usuario. Release devuelve `ERROR` porque no tiene referencia específica. Evidencias y límites en `docs/fundamentals/F06.md`.
 
 - [x] F06.01 Seleccionar una función de prueba y documentar su rango de código verificable mediante el artefacto ELF final.
 - [x] F06.02 Estudiar límites de símbolos, alineación ARM64, optimización y diferencias entre builds.
@@ -165,11 +165,13 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** ampliar la cobertura más allá de una función.
 
-- [ ] F07.01 Estudiar program headers y segmentos ejecutables `PT_LOAD`.
-- [ ] F07.02 Definir regiones verificables y documentar exclusiones justificadas por relocaciones u otras modificaciones legítimas.
-- [ ] F07.03 Ampliar el módulo para verificar regiones ejecutables de `libtarget.so` con referencias específicas de build.
-- [ ] F07.04 Validar rangos y errores de acceso sin provocar lecturas inválidas.
-- [ ] F07.05 Comparar cobertura y costo con la verificación de una sola función.
+**Estado:** verificación de segmentos debug ARM64 y pruebas comparativas realizadas; pendiente de revisión del usuario. Evidencias y límites en `docs/fundamentals/F07.md`.
+
+- [x] F07.01 Estudiar program headers y segmentos ejecutables `PT_LOAD`.
+- [x] F07.02 Definir regiones verificables y documentar exclusiones justificadas por relocaciones u otras modificaciones legítimas.
+- [x] F07.03 Ampliar el módulo para verificar regiones ejecutables de `libtarget.so` con referencias específicas de build.
+- [x] F07.04 Validar rangos y errores de acceso sin provocar lecturas inválidas.
+- [x] F07.05 Comparar cobertura y costo con la verificación de una sola función.
 
 **Entregable:** informe de cobertura por región y resultados de regresión.
 

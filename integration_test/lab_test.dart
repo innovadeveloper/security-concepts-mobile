@@ -25,6 +25,14 @@ void main() {
       ),
       findsOneWidget,
     );
+    await tester.ensureVisible(find.text('Verificar segmentos'));
+    await tester.tap(find.text('Verificar segmentos'));
+    await tester.pump();
+    final segmentResult = tester.widget<Text>(
+      find.byKey(const Key('segments-result')),
+    );
+    expect(segmentResult.data, startsWith('MATCH ·'));
+    await tester.ensureVisible(find.text('Calcular'));
     await tester.tap(find.text('Calcular'));
     await tester.pump();
     expect(find.text('Resultado: 20\nControl: 5'), findsOneWidget);

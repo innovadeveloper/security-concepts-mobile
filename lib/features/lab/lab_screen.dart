@@ -16,6 +16,7 @@ class _LabScreenState extends State<LabScreen> {
   final _integrity = IntegrityBindings();
   String _result = '';
   String _integrityResult = 'Sin verificar';
+  String _segmentResult = 'Sin verificar';
 
   @override
   void dispose() {
@@ -29,6 +30,15 @@ class _LabScreenState extends State<LabScreen> {
     watch.stop();
     setState(() {
       _integrityResult = '$result · ${watch.elapsedMicroseconds} µs';
+    });
+  }
+
+  void _verifySegments() {
+    final watch = Stopwatch()..start();
+    final result = _integrity.verifySegments();
+    watch.stop();
+    setState(() {
+      _segmentResult = '$result · ${watch.elapsedMicroseconds} µs';
     });
   }
 
@@ -48,29 +58,40 @@ class _LabScreenState extends State<LabScreen> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Laboratorio nativo')),
-    body: Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          TextField(
-            key: const Key('input'),
-            controller: _input,
-            keyboardType: const TextInputType.numberWithOptions(signed: true),
-            decoration: const InputDecoration(labelText: 'Número entero'),
-          ),
-          const SizedBox(height: 16),
-          ElevatedButton(onPressed: _calculate, child: const Text('Calcular')),
-          const SizedBox(height: 16),
-          Text(_result, key: const Key('result')),
-          const SizedBox(height: 24),
-          ElevatedButton(
-            onPressed: _verifyIntegrity,
-            child: const Text('Verificar integridad'),
-          ),
-          Text(_integrityResult, key: const Key('integrity-result')),
-          SelectableText(_integrity.reference),
-        ],
+    body: SingleChildScrollView(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('input'),
+              controller: _input,
+              keyboardType: const TextInputType.numberWithOptions(signed: true),
+              decoration: const InputDecoration(labelText: 'Número entero'),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: _calculate,
+              child: const Text('Calcular'),
+            ),
+            const SizedBox(height: 16),
+            Text(_result, key: const Key('result')),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _verifyIntegrity,
+              child: const Text('Verificar integridad'),
+            ),
+            Text(_integrityResult, key: const Key('integrity-result')),
+            SelectableText(_integrity.reference),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _verifySegments,
+              child: const Text('Verificar segmentos'),
+            ),
+            Text(_segmentResult, key: const Key('segments-result')),
+          ],
+        ),
       ),
     ),
   );

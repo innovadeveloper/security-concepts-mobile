@@ -1,0 +1,17 @@
+# Extractos transcritos de consola, 23-12-2026, debug ARM64; 0=MATCH, 1=MISMATCH.
+# Control sin hook; invalid_read_test=0 significa que ambas comprobaciones esperaban y obtuvieron ERROR.
+sample before: symbol=calculate_value bytes=ffc300d1fd7b02a9 function=0 segments=0
+sample during: symbol=calculate_value bytes=ffc300d1fd7b02a9 function=0 segments=0
+sample restored: symbol=calculate_value bytes=ffc300d1fd7b02a9 function=0 segments=0
+invalid_read_test=0
+# Medición exploratoria después de 10 iteraciones de calentamiento; 100 por tanda, Date.now en Frida:
+order function->segments: function_ms=33 segments_ms=73
+order segments->function: segments_ms=118 function_ms=163
+# Hook en calculate_value, dentro del rango F06 y del segmento F07:
+target before: bytes=ffc300d1fd7b02a9 function=0 segments=0
+target during: bytes=4cce1316fd7b02a9 function=1 segments=1
+target restored: bytes=ffc300d1fd7b02a9 function=0 segments=0
+# Hook en control_value, fuera del rango F06 pero dentro del segmento F07:
+control before: bytes=ff4300d1e00f00b9 function=0 segments=0
+control during: bytes=23ce1316e00f00b9 function=0 segments=1
+control restored: bytes=ff4300d1e00f00b9 function=0 segments=0

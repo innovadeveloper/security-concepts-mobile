@@ -39,6 +39,11 @@ void main() {
     final compareFile = integrity.lookupFunction<_FileNative, _FileDart>(
       'integrity_compare_file_sha256',
     );
+    final checkInvalidReads = integrity
+        .lookupFunction<Int32 Function(), int Function()>(
+          'integrity_test_invalid_segment_reads',
+        );
+    expect(checkInvalidReads(), 0);
     final data = malloc(3);
     final expected = malloc(32);
     final dir = await Directory.systemTemp.createTemp('integrity_f05_');
