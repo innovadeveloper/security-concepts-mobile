@@ -116,7 +116,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** demostrar la vulnerabilidad antes de implementar controles.
 
-**Estado:** experimento ejecutado y documentado en `docs/fundamentals/F04.md`; pendiente de revisión del usuario.
+**Estado:** F04 revisado y aprobado por el usuario. Evidencias en `docs/fundamentals/F04.md`.
 
 - [x] F04.01 Estudiar conceptualmente hooks nativos, trampolines y redirección del flujo.
 - [x] F04.02 Registrar el comportamiento y desensamblado original de la función propia.
@@ -133,11 +133,13 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender cómo comparar una región con una referencia confiable.
 
-- [ ] F05.01 Estudiar hashes criptográficos, SHA-256 y vectores de prueba.
-- [ ] F05.02 Crear `libintegrity.so` con una primera prueba sobre buffers de datos controlados.
-- [ ] F05.03 Validar igualdad, modificación de un byte, entrada inválida y errores de lectura.
-- [ ] F05.04 Diseñar una referencia generada a partir del artefacto final de compilación, asociada a ABI y versión.
-- [ ] F05.05 Documentar por qué una referencia capturada al arrancar puede aceptar modificaciones previas.
+**Estado:** pruebas sobre buffers y archivos controlados completadas; diseño de referencia documentado en `docs/fundamentals/F05.md`. Pendiente de revisión del usuario.
+
+- [x] F05.01 Estudiar hashes criptográficos, SHA-256 y vectores de prueba.
+- [x] F05.02 Crear `libintegrity.so` con una primera prueba sobre buffers de datos controlados.
+- [x] F05.03 Validar igualdad, modificación de un byte, entrada inválida y errores de lectura.
+- [x] F05.04 Diseñar una referencia generada a partir del artefacto final de compilación, asociada a ABI y versión.
+- [x] F05.05 Documentar por qué una referencia capturada al arrancar puede aceptar modificaciones previas.
 
 **Entregable:** módulo de comparación probado y formato documentado de referencia.
 
