@@ -1,0 +1,12 @@
+# Extractos transcritos de la consola del 23-12-2026; modo debug ARM64.
+# integrity: 0 MATCH; 1 MISMATCH; 2 ERROR
+sample before: ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0
+sample after:  ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0 calculated=20
+observe before: ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0
+observe after:  4cd2b217fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=1 calculated=20
+observe return: original=20 delivered=20
+observe restored: ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0
+replace before: ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0
+replace after:  4cd2b217fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=1 calculated=777
+replace return: original=20 delivered=777
+replace restored: ffc300d1fd7b02a9fd830091a0831fb8a8839fb808f97fd308290091e80b00f9 integrity=0

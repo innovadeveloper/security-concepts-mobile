@@ -16,6 +16,15 @@ void main() {
     expect(target.controlValue(5), 5);
 
     await tester.pumpWidget(const MainApp());
+    await tester.tap(find.text('Verificar integridad'));
+    await tester.pump();
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text && (widget.data?.startsWith('MATCH ·') ?? false),
+      ),
+      findsOneWidget,
+    );
     await tester.tap(find.text('Calcular'));
     await tester.pump();
     expect(find.text('Resultado: 20\nControl: 5'), findsOneWidget);

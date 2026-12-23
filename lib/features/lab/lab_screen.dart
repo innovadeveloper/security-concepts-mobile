@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../native_bindings/target_bindings.dart';
+import '../../native_bindings/integrity_bindings.dart';
 
 class LabScreen extends StatefulWidget {
   const LabScreen({super.key});
@@ -12,12 +13,23 @@ class LabScreen extends StatefulWidget {
 class _LabScreenState extends State<LabScreen> {
   final _input = TextEditingController(text: '5');
   final _target = TargetBindings();
+  final _integrity = IntegrityBindings();
   String _result = '';
+  String _integrityResult = 'Sin verificar';
 
   @override
   void dispose() {
     _input.dispose();
     super.dispose();
+  }
+
+  void _verifyIntegrity() {
+    final watch = Stopwatch()..start();
+    final result = _integrity.verify();
+    watch.stop();
+    setState(() {
+      _integrityResult = '$result · ${watch.elapsedMicroseconds} µs';
+    });
   }
 
   void _calculate() {
@@ -51,6 +63,13 @@ class _LabScreenState extends State<LabScreen> {
           ElevatedButton(onPressed: _calculate, child: const Text('Calcular')),
           const SizedBox(height: 16),
           Text(_result, key: const Key('result')),
+          const SizedBox(height: 24),
+          ElevatedButton(
+            onPressed: _verifyIntegrity,
+            child: const Text('Verificar integridad'),
+          ),
+          Text(_integrityResult, key: const Key('integrity-result')),
+          SelectableText(_integrity.reference),
         ],
       ),
     ),

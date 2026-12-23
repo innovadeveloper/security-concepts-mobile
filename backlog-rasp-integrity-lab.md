@@ -133,7 +133,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender cómo comparar una región con una referencia confiable.
 
-**Estado:** pruebas sobre buffers y archivos controlados completadas; diseño de referencia documentado en `docs/fundamentals/F05.md`. Pendiente de revisión del usuario.
+**Estado:** F05 revisado y aprobado por el usuario. Evidencias en `docs/fundamentals/F05.md`.
 
 - [x] F05.01 Estudiar hashes criptográficos, SHA-256 y vectores de prueba.
 - [x] F05.02 Crear `libintegrity.so` con una primera prueba sobre buffers de datos controlados.
@@ -149,11 +149,13 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** verificar una región de código de la librería propia.
 
-- [ ] F06.01 Seleccionar una función de prueba y documentar su rango de código verificable mediante el artefacto ELF final.
-- [ ] F06.02 Estudiar límites de símbolos, alineación ARM64, optimización y diferencias entre builds.
-- [ ] F06.03 Integrar la comprobación de integridad de la región seleccionada en `libintegrity.so`.
-- [ ] F06.04 Exponer resultados a Flutter mediante FFI y mostrar estado, versión y duración de la comprobación.
-- [ ] F06.05 Repetir los experimentos de F04 y comparar resultados antes y después de la protección.
+**Estado:** implementación y pruebas en debug ARM64 realizadas; pendiente de revisión del usuario. Release devuelve `ERROR` porque no tiene referencia específica. Evidencias y límites en `docs/fundamentals/F06.md`.
+
+- [x] F06.01 Seleccionar una función de prueba y documentar su rango de código verificable mediante el artefacto ELF final.
+- [x] F06.02 Estudiar límites de símbolos, alineación ARM64, optimización y diferencias entre builds.
+- [x] F06.03 Integrar la comprobación de integridad de la región seleccionada en `libintegrity.so`.
+- [x] F06.04 Exponer resultados a Flutter mediante FFI y mostrar estado, versión y duración de la comprobación.
+- [x] F06.05 Repetir los experimentos de F04 y comparar resultados antes y después de la protección.
 
 **Entregable:** verificador de una función propia con evidencias comparativas.
 
