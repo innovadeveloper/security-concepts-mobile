@@ -12,6 +12,7 @@ android {
     externalNativeBuild {
         cmake {
             version = "3.22.1"
+            path = file("src/main/cpp/CMakeLists.txt")
         }
     }
 
@@ -21,6 +22,9 @@ android {
     }
 
     defaultConfig {
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "dev.runtimeintegritylab.runtime_integrity_lab"
         // You can update the following values to match your application needs.

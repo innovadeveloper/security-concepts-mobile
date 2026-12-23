@@ -63,7 +63,7 @@ La estructura es una propuesta inicial; crear directorios y archivos solo cuando
 
 **Objetivo:** disponer de un entorno reproducible en Mac M1.
 
-**Estado:** validación de F01 realizada; pendiente de revisión del usuario. Evidencias en `docs/fundamentals/F01.md`. La compilación de C++ con el NDK y CMake queda para F02.
+**Estado:** F01 revisado y aprobado por el usuario. Evidencias en `docs/fundamentals/F01.md`.
 
 - [x] F01.01 Verificar `uname -m`, Flutter, Dart, Java, Android SDK, ADB y `flutter doctor -v`.
 - [x] F01.02 Instalar o seleccionar NDK y CMake mediante SDK Manager; fijar versiones compatibles con Gradle.
@@ -82,12 +82,14 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender el recorrido Flutter → código nativo.
 
-- [ ] F02.01 Estudiar ABI, símbolos exportados, `extern "C"`, punteros y tipos FFI.
-- [ ] F02.02 Crear `libtarget.so` con una función determinista `calculate_value(int32_t)` y una segunda función de control.
-- [ ] F02.03 Configurar CMake y empaquetado Android para `arm64-v8a`.
-- [ ] F02.04 Crear bindings Dart en un archivo independiente.
-- [ ] F02.05 Crear una pantalla mínima para ingresar un valor, ejecutar la función y visualizar el resultado.
-- [ ] F02.06 Agregar pruebas de resultados conocidos; evitar desbordamientos en entradas de prueba.
+**Estado:** implementación y validación realizadas; pendiente de revisión del usuario. Evidencias en `docs/fundamentals/F02.md`.
+
+- [x] F02.01 Estudiar ABI, símbolos exportados, `extern "C"`, punteros y tipos FFI.
+- [x] F02.02 Crear `libtarget.so` con una función determinista `calculate_value(int32_t)` y una segunda función de control.
+- [x] F02.03 Configurar CMake y empaquetado Android para `arm64-v8a`.
+- [x] F02.04 Crear bindings Dart en un archivo independiente.
+- [x] F02.05 Crear una pantalla mínima para ingresar un valor, ejecutar la función y visualizar el resultado.
+- [x] F02.06 Agregar pruebas de resultados conocidos; evitar desbordamientos en entradas de prueba.
 
 **Entregable:** librería propia y panel Flutter funcional.
 

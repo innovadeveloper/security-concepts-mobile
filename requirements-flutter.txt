@@ -8,3 +8,4 @@
 # Android NDK: 28.2.13676358 fijado en Gradle; compilación nativa pendiente
 # Android SDK CMake: 3.22.1 fijado en Gradle; compilación nativa pendiente
 # Plantilla generada: Gradle 9.3.1, Android Gradle Plugin 9.1.0, Kotlin 2.4.0; compilación pendiente.
+# F02: integration_test incluido en Flutter 3.47.9; dependencias de Dart detalladas en pubspec.lock.
