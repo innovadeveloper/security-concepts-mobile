@@ -82,7 +82,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender el recorrido Flutter → código nativo.
 
-**Estado:** implementación y validación realizadas; pendiente de revisión del usuario. Evidencias en `docs/fundamentals/F02.md`.
+**Estado:** F02 revisado y aprobado por el usuario. Evidencias en `docs/fundamentals/F02.md`.
 
 - [x] F02.01 Estudiar ABI, símbolos exportados, `extern "C"`, punteros y tipos FFI.
 - [x] F02.02 Crear `libtarget.so` con una función determinista `calculate_value(int32_t)` y una segunda función de control.
@@ -99,12 +99,14 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender cómo se representa la librería en disco y memoria.
 
-- [ ] F03.01 Estudiar procesos, espacio de direcciones, páginas, permisos R/W/X y ASLR.
-- [ ] F03.02 Inspeccionar el ELF propio con `llvm-readelf -h -S -l`, `llvm-nm` y `llvm-objdump -d`.
-- [ ] F03.03 Diferenciar secciones `.text`, `.rodata`, `.data`, `.bss`, `.got`, `.plt` y segmentos `PT_LOAD`.
-- [ ] F03.04 Estudiar dirección virtual, offset de archivo, base de carga y relocaciones.
-- [ ] F03.05 Documentar los mapas de memoria del proceso propio y relacionarlos con los segmentos ELF.
-- [ ] F03.06 Comparar dos ejecuciones para observar ASLR sin confundir cambios de dirección con cambios de contenido.
+**Estado:** análisis realizado y evidencias registradas en `docs/fundamentals/F03.md`; pendiente de revisión del usuario.
+
+- [x] F03.01 Estudiar procesos, espacio de direcciones, páginas, permisos R/W/X y ASLR.
+- [x] F03.02 Inspeccionar el ELF propio con `llvm-readelf -h -S -l`, `llvm-nm` y `llvm-objdump -d`.
+- [x] F03.03 Diferenciar secciones `.text`, `.rodata`, `.data`, `.bss`, `.got`, `.plt` y segmentos `PT_LOAD`.
+- [x] F03.04 Estudiar dirección virtual, offset de archivo, base de carga y relocaciones.
+- [x] F03.05 Documentar los mapas de memoria del proceso propio y relacionarlos con los segmentos ELF.
+- [x] F03.06 Comparar dos ejecuciones para observar ASLR sin confundir cambios de dirección con cambios de contenido.
 
 **Entregable:** mapa anotado del ELF y su representación en memoria.
 

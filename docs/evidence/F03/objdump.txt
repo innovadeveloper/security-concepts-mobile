@@ -1,0 +1,114 @@
+
+/private/tmp/rasp-f03-libtarget.so:	file format elf64-littleaarch64
+
+Disassembly of section .text:
+
+0000000000000670 <.text>:
+     670: d503245f     	bti	c
+     674: d503201f     	nop
+     678: 10020bc0     	adr	x0, 0x47f0
+     67c: 14000051     	b	0x7c0 <__cxa_finalize@plt>
+     680: d503245f     	bti	c
+     684: d65f03c0     	ret
+     688: d503245f     	bti	c
+     68c: 17fffffd     	b	0x680 <.text+0x10>
+     690: d503245f     	bti	c
+     694: b4000060     	cbz	x0, 0x6a0 <.text+0x30>
+     698: aa0003f0     	mov	x16, x0
+     69c: d61f0200     	br	x16
+     6a0: d65f03c0     	ret
+     6a4: d503245f     	bti	c
+     6a8: aa0003e1     	mov	x1, x0
+     6ac: d503201f     	nop
+     6b0: 10ffff00     	adr	x0, 0x690 <.text+0x20>
+     6b4: d503201f     	nop
+     6b8: 100209c2     	adr	x2, 0x47f0
+     6bc: 14000045     	b	0x7d0 <__cxa_atexit@plt>
+     6c0: d503245f     	bti	c
+     6c4: d503201f     	nop
+     6c8: 10020943     	adr	x3, 0x47f0
+     6cc: 14000045     	b	0x7e0 <__register_atfork@plt>
+
+00000000000006d0 <calculate_value>:
+     6d0: d100c3ff     	sub	sp, sp, #0x30
+     6d4: a9027bfd     	stp	x29, x30, [sp, #0x20]
+     6d8: 910083fd     	add	x29, sp, #0x20
+     6dc: b81f83a0     	stur	w0, [x29, #-0x8]
+     6e0: b89f83a8     	ldursw	x8, [x29, #-0x8]
+     6e4: d37ff908     	lsl	x8, x8, #1
+     6e8: 91002908     	add	x8, x8, #0xa
+     6ec: f9000be8     	str	x8, [sp, #0x10]
+     6f0: f9400be8     	ldr	x8, [sp, #0x10]
+     6f4: f90007e8     	str	x8, [sp, #0x8]
+     6f8: 94000015     	bl	0x74c <calculate_value+0x7c>
+     6fc: f94007e8     	ldr	x8, [sp, #0x8]
+     700: eb20c108     	subs	x8, x8, w0, sxtw
+     704: 5400012b     	b.lt	0x728 <calculate_value+0x58>
+     708: 14000001     	b	0x70c <calculate_value+0x3c>
+     70c: f9400be8     	ldr	x8, [sp, #0x10]
+     710: f90003e8     	str	x8, [sp]
+     714: 94000013     	bl	0x760 <calculate_value+0x90>
+     718: f94003e8     	ldr	x8, [sp]
+     71c: eb20c108     	subs	x8, x8, w0, sxtw
+     720: 5400008d     	b.le	0x730 <calculate_value+0x60>
+     724: 14000001     	b	0x728 <calculate_value+0x58>
+     728: b81fc3bf     	stur	wzr, [x29, #-0x4]
+     72c: 14000004     	b	0x73c <calculate_value+0x6c>
+     730: f9400be8     	ldr	x8, [sp, #0x10]
+     734: b81fc3a8     	stur	w8, [x29, #-0x4]
+     738: 14000001     	b	0x73c <calculate_value+0x6c>
+     73c: b85fc3a0     	ldur	w0, [x29, #-0x4]
+     740: a9427bfd     	ldp	x29, x30, [sp, #0x20]
+     744: 9100c3ff     	add	sp, sp, #0x30
+     748: d65f03c0     	ret
+     74c: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+     750: 910003fd     	mov	x29, sp
+     754: 9400000d     	bl	0x788 <control_value+0x14>
+     758: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+     75c: d65f03c0     	ret
+     760: a9bf7bfd     	stp	x29, x30, [sp, #-0x10]!
+     764: 910003fd     	mov	x29, sp
+     768: 9400000a     	bl	0x790 <control_value+0x1c>
+     76c: a8c17bfd     	ldp	x29, x30, [sp], #0x10
+     770: d65f03c0     	ret
+
+0000000000000774 <control_value>:
+     774: d10043ff     	sub	sp, sp, #0x10
+     778: b9000fe0     	str	w0, [sp, #0xc]
+     77c: b9400fe0     	ldr	w0, [sp, #0xc]
+     780: 910043ff     	add	sp, sp, #0x10
+     784: d65f03c0     	ret
+     788: 52b00000     	mov	w0, #-0x80000000        // =-2147483648
+     78c: d65f03c0     	ret
+     790: 12b00000     	mov	w0, #0x7fffffff         // =2147483647
+     794: d65f03c0     	ret
+
+Disassembly of section .plt:
+
+00000000000007a0 <.plt>:
+     7a0: a9bf7bf0     	stp	x16, x30, [sp, #-0x10]!
+     7a4: 90000030     	adrp	x16, 0x4000 <__register_atfork@plt+0x3820>
+     7a8: f944d611     	ldr	x17, [x16, #0x9a8]
+     7ac: 9126a210     	add	x16, x16, #0x9a8
+     7b0: d61f0220     	br	x17
+     7b4: d503201f     	nop
+     7b8: d503201f     	nop
+     7bc: d503201f     	nop
+
+00000000000007c0 <__cxa_finalize@plt>:
+     7c0: 90000030     	adrp	x16, 0x4000 <__register_atfork@plt+0x3820>
+     7c4: f944da11     	ldr	x17, [x16, #0x9b0]
+     7c8: 9126c210     	add	x16, x16, #0x9b0
+     7cc: d61f0220     	br	x17
+
+00000000000007d0 <__cxa_atexit@plt>:
+     7d0: 90000030     	adrp	x16, 0x4000 <__register_atfork@plt+0x3820>
+     7d4: f944de11     	ldr	x17, [x16, #0x9b8]
+     7d8: 9126e210     	add	x16, x16, #0x9b8
+     7dc: d61f0220     	br	x17
+
+00000000000007e0 <__register_atfork@plt>:
+     7e0: 90000030     	adrp	x16, 0x4000 <__register_atfork@plt+0x3820>
+     7e4: f944e211     	ldr	x17, [x16, #0x9c0]
+     7e8: 91270210     	add	x16, x16, #0x9c0
+     7ec: d61f0220     	br	x17

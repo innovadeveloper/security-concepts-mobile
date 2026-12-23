@@ -1,0 +1,9 @@
+# Android 13 emulator; arm64-v8a; same debug APK and libtarget.so across both runs.
+# Only the mappings whose file offset matches the ZIP data for libtarget.so are shown.
+# Actual pathname in each line: application base.apk; device/inode/path omitted.
+# Run 1: PID 6267
+6d237d1000-6d237d2000 r-xp 037a4000 base.apk
+6d237d5000-6d237d6000 r--p 037a4000 base.apk
+# Run 2: PID 6476
+6d84f5c000-6d84f5d000 r-xp 037a4000 base.apk
+6d84f60000-6d84f61000 r--p 037a4000 base.apk
