@@ -63,14 +63,16 @@ La estructura es una propuesta inicial; crear directorios y archivos solo cuando
 
 **Objetivo:** disponer de un entorno reproducible en Mac M1.
 
-**Estado:** en curso. Inventario inicial y comandos en `docs/fundamentals/F01.md`; la ejecución de Flutter y la validación en un dispositivo ARM64 siguen pendientes. No se han instalado dependencias ni se ha completado ninguna tarea todavía.
+**Estado:** validación de F01 realizada; pendiente de revisión del usuario. Evidencias en `docs/fundamentals/F01.md`. La compilación de C++ con el NDK y CMake queda para F02.
 
-- [ ] F01.01 Verificar `uname -m`, Flutter, Dart, Java, Android SDK, ADB y `flutter doctor -v`.
-- [ ] F01.02 Instalar o seleccionar NDK y CMake mediante SDK Manager; fijar versiones compatibles con Gradle.
-- [ ] F01.03 Crear un proyecto Flutter nuevo y un repositorio Git.
-- [ ] F01.04 Configurar un emulador Android ARM64 y/o dispositivo físico autorizado. Verificar ABI con `adb shell getprop ro.product.cpu.abi`.
-- [ ] F01.05 Ejecutar la aplicación vacía y registrar el procedimiento de compilación debug y release.
-- [ ] F01.06 Verificar disponibilidad de las herramientas LLVM del NDK y de la instrumentación de laboratorio; registrar versiones de cliente y servidor si corresponde.
+- [x] F01.01 Verificar `uname -m`, Flutter, Dart, Java, Android SDK, ADB y `flutter doctor -v`.
+- [x] F01.02 Instalar o seleccionar NDK y CMake mediante SDK Manager; fijar versiones compatibles con Gradle.
+- [x] F01.03 Crear un proyecto Flutter nuevo y un repositorio Git (se reutilizó el repositorio existente).
+- [x] F01.04 Configurar un emulador Android ARM64 y/o dispositivo físico autorizado. Verificar ABI con `adb shell getprop ro.product.cpu.abi`.
+- [x] F01.05 Ejecutar la aplicación vacía y registrar el procedimiento de compilación debug y release.
+- [x] F01.06 Verificar disponibilidad de las herramientas LLVM del NDK y de la instrumentación de laboratorio; registrar versiones de cliente y servidor si corresponde.
+
+F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las compilaciones de la app vacía pasan. La compilación de código C++ queda pendiente de F02.
 
 **Entregable:** app vacía ejecutable y `docs/fundamentals/F01.md` con inventario de versiones y comandos.
 
