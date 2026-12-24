@@ -1,0 +1,23 @@
+# Extractos transcritos, 23-12-2026, Android 13 emulador arm64-v8a.
+# Estados: función / segmento / referencias. epoch_ms es reloj del emulador.
+# Variante debug con F09_START_DELAY_MS=15000, hook tras cargar la biblioteca:
+hook_instalado epoch_ms=1798078430800
+inicio MISMATCH/MISMATCH/MATCH elapsed_us=132988 epoch_ms=1798078445630
+operación MISMATCH/MISMATCH/MATCH elapsed_us=9087 epoch_ms=1798078477374
+# Al pulsar operación: Bloqueada: alteración detectada (ver startup-blocked.png).
+# Intervalo 1 s, alteración durante el uso:
+hook_instalado epoch_ms=1798078573521
+periódica MATCH/MATCH/MATCH elapsed_us=35395 epoch_ms=1798078573072
+periódica MISMATCH/MISMATCH/MATCH elapsed_us=23557 epoch_ms=1798078574025
+# Intervalo 5 s, alteración durante el uso:
+hook_instalado epoch_ms=1798078687061
+periódica MATCH/MATCH/MATCH elapsed_us=17689 epoch_ms=1798078684539
+periódica MISMATCH/MISMATCH/MATCH elapsed_us=24101 epoch_ms=1798078689540
+reanudación MISMATCH/MISMATCH/MATCH elapsed_us=50352 epoch_ms=1798078716690
+# Tras desconexión del hook:
+periódica MATCH/MATCH/MATCH elapsed_us=10316 epoch_ms=1798078751652
+operación MATCH/MATCH/MATCH elapsed_us=55689 epoch_ms=1798078771542
+# Muestras aisladas de dumpsys, NO experimentos controlados de consumo:
+# 1 s, sin hook: TOTAL PSS=241820 kB; dumpsys cpuinfo app=1.5% (ventana del sistema).
+# 5 s, tras ejecución previa instrumentada: TOTAL PSS=251098 kB; cpuinfo app=28% (ventana del sistema).
+# System UI presentó ANR durante la sesión; estos valores no son atribuibles únicamente al intervalo.
