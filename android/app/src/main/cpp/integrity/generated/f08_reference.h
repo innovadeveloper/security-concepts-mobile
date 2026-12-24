@@ -6,4 +6,4 @@ constexpr ReferenceSlot kReferenceSlots[] = {
     {"__cxa_finalize", 0x49b0UL},
     {"__register_atfork", 0x49c0UL},
 };
-constexpr char kReferenceElfSha256[] = "f6cad6aff3e4cc5ed00e32e9d2940c94c6fdf3284db3ceda95fd6f8aa011138f";
+constexpr char kReferenceElfSha256[] = "ede778dd158a0fd49ad8590998864a4d96b30bc18f680a8bfbb9633f34073755";

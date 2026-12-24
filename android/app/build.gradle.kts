@@ -40,7 +40,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            externalNativeBuild { cmake { arguments += "-DINTEGRITY_REFERENCE_VARIANT=debug" } }
+        }
         release {
+            externalNativeBuild { cmake { arguments += "-DINTEGRITY_REFERENCE_VARIANT=release" } }
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
@@ -56,4 +60,32 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// Compare generated reference headers with the target ELF actually packaged in
+// the debug APK. A failing finalizer also fails assembleDebug/Flutter builds.
+val verifyDebugIntegrityReferences = tasks.register<Exec>("verifyDebugIntegrityReferences") {
+    val apk = layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")
+    inputs.file(apk)
+    inputs.files(fileTree("src/main/cpp/integrity/generated") { include("*_reference.h") })
+    outputs.upToDateWhen { false }
+    workingDir(rootProject.projectDir.parentFile)
+    commandLine("python3", "tools/build/verify_debug_references.py", apk.get().asFile.absolutePath)
+}
+
+tasks.matching { it.name == "assembleDebug" }.configureEach {
+    finalizedBy(verifyDebugIntegrityReferences)
+}
+
+val verifyReleaseIntegrityReferences = tasks.register<Exec>("verifyReleaseIntegrityReferences") {
+    val apk = layout.buildDirectory.file("outputs/apk/release/app-release.apk")
+    inputs.file(apk)
+    inputs.files(fileTree("src/main/cpp/integrity/generated/release") { include("*_reference.h") })
+    outputs.upToDateWhen { false }
+    workingDir(rootProject.projectDir.parentFile)
+    commandLine("python3", "tools/build/verify_debug_references.py", apk.get().asFile.absolutePath, "--variant", "release")
+}
+
+tasks.matching { it.name == "assembleRelease" }.configureEach {
+    finalizedBy(verifyReleaseIntegrityReferences)
 }

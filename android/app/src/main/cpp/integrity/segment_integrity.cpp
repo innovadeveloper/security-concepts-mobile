@@ -4,7 +4,12 @@
 #include <link.h>
 #include <sys/uio.h>
 #include <unistd.h>
+#include "reference_variant.h"
+#if defined(INTEGRITY_USE_RELEASE_REFERENCE)
+#include "generated/release/f07_reference.h"
+#else
 #include "generated/f07_reference.h"
+#endif
 
 extern "C" int32_t integrity_compare_sha256(const uint8_t*, size_t,
                                              const uint8_t*, size_t);
@@ -67,7 +72,7 @@ int find_segments(struct dl_phdr_info* info, size_t, void* opaque) {
 
 extern "C" __attribute__((visibility("default")))
 int32_t integrity_verify_segments() {
-#if !defined(__aarch64__) || defined(NDEBUG)
+#if !defined(INTEGRITY_REFERENCE_SUPPORTED)
     return 2;
 #else
     Search search;

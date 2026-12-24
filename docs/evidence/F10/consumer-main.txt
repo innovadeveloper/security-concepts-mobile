@@ -1,0 +1,43 @@
+import 'package:flutter/material.dart';
+import 'integrity/integrity_service.dart';
+import 'native_bindings/target_bindings.dart';
+
+void main() {
+  runApp(const ConsumerApp());
+}
+
+class ConsumerApp extends StatefulWidget {
+  const ConsumerApp({super.key});
+  @override
+  State<ConsumerApp> createState() => _ConsumerAppState();
+}
+
+class _ConsumerAppState extends State<ConsumerApp> {
+  final target = TargetBindings();
+  final service = IntegrityService();
+  late final Future<IntegritySnapshot?> result = _check();
+  Future<IntegritySnapshot?> _check() async {
+    target.calculateValue(5);
+    await Future<void>.delayed(const Duration(seconds: 1));
+    return service.check();
+  }
+  @override
+  void dispose() {
+    service.dispose();
+    super.dispose();
+  }
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    home: Scaffold(
+      body: Center(
+        child: FutureBuilder<IntegritySnapshot?>(
+          future: result,
+          builder: (context, state) => Text(
+            state.hasError ? 'ERROR' : state.data == null ? 'PENDIENTE' :
+              '${state.data!.function.name}/${state.data!.segment.name}/${state.data!.references.name}',
+          ),
+        ),
+      ),
+    ),
+  );
+}

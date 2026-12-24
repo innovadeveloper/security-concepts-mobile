@@ -15,6 +15,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
+    parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
     args = parser.parse_args()
     validate_f06(args.apk)
     with zipfile.ZipFile(args.apk) as archive:
@@ -60,7 +61,7 @@ def main():
     artifact = hashlib.sha256(elf).hexdigest()
     entries = '\n'.join(f'    {{"{name}", 0x{addr:x}UL}},' for name, addr in found)
     args.output.write_text(
-        '// Generated from packaged debug arm64 ELF; do not edit.\n#pragma once\n'
+        f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
         'struct ReferenceSlot { const char* name; unsigned long vaddr; };\n'
         'constexpr ReferenceSlot kReferenceSlots[] = {\n' + entries + '\n};\n'
         f'constexpr char kReferenceElfSha256[] = "{artifact}";\n')

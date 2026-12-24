@@ -4,7 +4,12 @@
 #include <link.h>
 #include <sys/uio.h>
 #include <unistd.h>
+#include "reference_variant.h"
+#if defined(INTEGRITY_USE_RELEASE_REFERENCE)
+#include "generated/release/f08_reference.h"
+#else
 #include "generated/f08_reference.h"
+#endif
 
 namespace {
 constexpr size_t kCount = sizeof(kReferenceSlots) / sizeof(kReferenceSlots[0]);
@@ -50,7 +55,7 @@ bool is_libc_address(const void* address) {
 
 extern "C" __attribute__((visibility("default")))
 int32_t integrity_verify_references() {
-#if !defined(__aarch64__) || defined(NDEBUG)
+#if !defined(INTEGRITY_REFERENCE_SUPPORTED)
     return 2;
 #else
     Search search;

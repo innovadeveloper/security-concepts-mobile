@@ -13,6 +13,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
+    parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
     args = parser.parse_args()
     validate_f06(args.apk)
     with zipfile.ZipFile(args.apk) as archive:
@@ -55,11 +56,11 @@ def main():
         print(f'vaddr=0x{vaddr:x} file_offset=0x{off:x} size={size} sha256={digest.hex()}')
     artifact = hashlib.sha256(elf).hexdigest()
     args.output.write_text(
-        '// Generated from packaged debug arm64 ELF; do not edit.\n#pragma once\n'
+        f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
         'struct SegmentReference { unsigned long vaddr; unsigned long offset; '
         'unsigned long size; unsigned char digest[32]; };\n'
         'constexpr SegmentReference kSegmentReferences[] = {\n' + '\n'.join(entries) + '\n};\n'
-        f'constexpr char kSegmentReferenceLabel[] = "debug arm64 ELF sha256 {artifact}";\n')
+        f'constexpr char kSegmentReferenceLabel[] = "{args.variant} arm64 ELF sha256 {artifact}";\n')
     print(f'elf_sha256={artifact}')
 
 

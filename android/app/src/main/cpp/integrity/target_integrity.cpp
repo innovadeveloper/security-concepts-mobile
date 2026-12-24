@@ -1,7 +1,12 @@
 #include <cstdint>
 #include <cstring>
 #include <link.h>
+#include "reference_variant.h"
+#if defined(INTEGRITY_USE_RELEASE_REFERENCE)
+#include "generated/release/f06_reference.h"
+#else
 #include "generated/f06_reference.h"
+#endif
 
 extern "C" int32_t integrity_compare_sha256(const uint8_t*, size_t,
                                                const uint8_t*, size_t);
@@ -38,8 +43,8 @@ int find_target(struct dl_phdr_info* info, size_t, void* opaque) {
 
 extern "C" __attribute__((visibility("default")))
 int32_t integrity_verify_target() {
-#if !defined(__aarch64__) || defined(NDEBUG)
-    return 2; // This reference is valid only for the selected arm64 debug build.
+#if !defined(INTEGRITY_REFERENCE_SUPPORTED)
+    return 2;
 #else
     Search search;
     dl_iterate_phdr(find_target, &search);
@@ -50,7 +55,7 @@ int32_t integrity_verify_target() {
 
 extern "C" __attribute__((visibility("default")))
 const char* integrity_reference_label() {
-#if !defined(__aarch64__) || defined(NDEBUG)
+#if !defined(INTEGRITY_REFERENCE_SUPPORTED)
     return "Referencia no disponible para esta compilacion";
 #else
     return kReferenceLabel;

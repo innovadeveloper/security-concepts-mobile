@@ -66,15 +66,16 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
+    parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
     args = parser.parse_args()
     address, size, offset, digest, artifact = generate(args.apk)
     byte_list = ', '.join(f'0x{byte:02x}' for byte in digest)
     args.output.write_text(
-        '// Generated from packaged debug arm64 ELF; do not edit.\n#pragma once\n'
+        f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
         f'constexpr unsigned long kReferenceVaddr = 0x{address:x}UL;\n'
         f'constexpr unsigned long kReferenceSize = {size}UL;\n'
         f'constexpr unsigned char kReferenceDigest[32] = {{{byte_list}}};\n'
-        f'constexpr char kReferenceLabel[] = "debug arm64 ELF sha256 {artifact}";\n')
+        f'constexpr char kReferenceLabel[] = "{args.variant} arm64 ELF sha256 {artifact}";\n')
     print(f'ELF vaddr=0x{address:x} offset=0x{offset:x} size={size}')
     print(f'function_sha256={digest.hex()}\nelf_sha256={artifact}')
 

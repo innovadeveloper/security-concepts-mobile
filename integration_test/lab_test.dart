@@ -2,11 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:runtime_integrity_lab/integrity/integrity_service.dart';
 import 'package:runtime_integrity_lab/main.dart';
 import 'package:runtime_integrity_lab/native_bindings/target_bindings.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('integrity service returns native debug results', (tester) async {
+    TargetBindings(); // Load the target before asking the verifier.
+    final service = IntegrityService();
+    try {
+      final snapshot = await tester.runAsync(service.check);
+      expect(snapshot, isNotNull);
+      expect(snapshot!.function, IntegrityStatus.match);
+      expect(snapshot.segment, IntegrityStatus.match);
+      expect(snapshot.references, IntegrityStatus.match);
+    } finally {
+      service.dispose();
+    }
+  });
 
   testWidgets('C++ bindings and screen return known values', (tester) async {
     final target = TargetBindings();
@@ -43,7 +58,9 @@ void main() {
     expect(find.text('Resultado: 20\nControl: 5'), findsOneWidget);
     await tester.enterText(find.byKey(const Key('input')), '1073741819');
     FocusManager.instance.primaryFocus?.unfocus();
-    await tester.runAsync(() => SystemChannels.textInput.invokeMethod<void>('TextInput.hide'));
+    await tester.runAsync(
+      () => SystemChannels.textInput.invokeMethod<void>('TextInput.hide'),
+    );
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text('Calcular'));
     await tester.pumpAndSettle();
