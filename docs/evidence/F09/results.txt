@@ -21,3 +21,8 @@ operación MATCH/MATCH/MATCH elapsed_us=55689 epoch_ms=1798078771542
 # 1 s, sin hook: TOTAL PSS=241820 kB; dumpsys cpuinfo app=1.5% (ventana del sistema).
 # 5 s, tras ejecución previa instrumentada: TOTAL PSS=251098 kB; cpuinfo app=28% (ventana del sistema).
 # System UI presentó ANR durante la sesión; estos valores no son atribuibles únicamente al intervalo.
+2026-12-24, después de reiniciar el emulador; app debug, sin Frida, mismo PID 3013, muestras secuenciales:
+interval=1s pid=3013 elapsed_s=30.03 cpu_ticks=63 hz=100 cpu_one_core_pct=2.10 pss_kb=183488
+interval=5s pid=3013 elapsed_s=30.03 cpu_ticks=11 hz=100 cpu_one_core_pct=0.37 pss_kb=187222
+Ejemplos de log: 06:24:25.574 periódica MATCH/MATCH/MATCH 1323us; 06:24:26.573 periódica MATCH/MATCH/MATCH 1197us; 06:24:31.969 periódica MATCH/MATCH/MATCH 1608us; 06:24:36.968 periódica MATCH/MATCH/MATCH 1145us; 06:24:41.969 periódica MATCH/MATCH/MATCH 1315us.
+Una sola muestra por intervalo; PSS puntual, CPU del proceso completo; no mide batería.

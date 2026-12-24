@@ -181,7 +181,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender redirecciones que no necesariamente modifican `.text`.
 
-**Estado:** implementación y experimentos debug ARM64 realizados; pendiente de revisión del usuario. Evidencias y límites en `docs/fundamentals/F08.md`.
+**Estado:** implementación y experimentos debug ARM64 realizados y aprobados para continuar. Evidencias y límites en `docs/fundamentals/F08.md`.
 
 - [x] F08.01 Estudiar resolución dinámica de símbolos, GOT, PLT, relocaciones y RELRO.
 - [x] F08.02 Identificar referencias externas de la librería propia mediante herramientas ELF.
@@ -197,12 +197,14 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprobar integridad al inicio y durante el uso.
 
-- [ ] F09.01 Integrar comprobación inicial, comprobación manual y reevaluación al volver del segundo plano.
-- [ ] F09.02 Incorporar comprobaciones periódicas experimentales con frecuencia configurable.
-- [ ] F09.03 Simular una operación sensible local y verificar integridad antes de permitirla.
-- [ ] F09.04 Gestionar ciclo de vida, concurrencia, cancelación y errores sin bloquear la UI.
-- [ ] F09.05 Medir latencia, consumo y tiempo de detección para distintos intervalos.
-- [ ] F09.06 Incorporar una respuesta de laboratorio: registro y bloqueo de la operación de prueba ante alteración confirmada.
+**Estado:** implementación y validación experimental completadas y aprobadas para continuar. Evidencia y límites en `docs/fundamentals/F09.md`. La cancelación no garantiza interrumpir una llamada nativa síncrona ya iniciada.
+
+- [x] F09.01 Integrar comprobación inicial, comprobación manual y reevaluación al volver del segundo plano.
+- [x] F09.02 Incorporar comprobaciones periódicas experimentales con frecuencia configurable.
+- [x] F09.03 Simular una operación sensible local y verificar integridad antes de permitirla.
+- [x] F09.04 Gestionar ciclo de vida, concurrencia, cancelación y errores sin bloquear la UI.
+- [x] F09.05 Medir latencia, consumo y tiempo de detección para distintos intervalos.
+- [x] F09.06 Incorporar una respuesta de laboratorio: registro y bloqueo de la operación de prueba ante alteración confirmada.
 
 **Entregable:** panel Flutter con historial de comprobaciones y métricas.
 
@@ -211,6 +213,8 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 ### F10 — Validación comparativa y cierre del laboratorio
 
 **Objetivo:** demostrar experimentalmente qué protege el sistema y qué no.
+
+**Estado:** en curso; se está reuniendo la evidencia comparativa y validando la variante release.
 
 - [ ] F10.01 Ejecutar la matriz completa en versión vulnerable y protegida.
 - [ ] F10.02 Repetir pruebas en debug y release, con reinicios y sesiones prolongadas.
