@@ -32,6 +32,13 @@ void main() {
       find.byKey(const Key('segments-result')),
     );
     expect(segmentResult.data, startsWith('MATCH ·'));
+    await tester.ensureVisible(find.text('Verificar referencias'));
+    await tester.tap(find.text('Verificar referencias'));
+    await tester.pump();
+    final referenceResult = tester.widget<Text>(
+      find.byKey(const Key('references-result')),
+    );
+    expect(referenceResult.data, startsWith('MATCH ·'));
     await tester.ensureVisible(find.text('Calcular'));
     await tester.tap(find.text('Calcular'));
     await tester.pump();

@@ -1,0 +1,19 @@
+# Extractos transcritos de ejecuciones F08, 23-12-2026; app debug propia, Android 13 ARM64.
+# 0=MATCH, 1=MISMATCH. Una instancia por ejecución; las direcciones dependen de ASLR.
+# Primera instancia:
+__cxa_finalize   slot=0x6d84f769b0 target=0x7042f2bb8c provider=libc.so
+__cxa_atexit     slot=0x6d84f769b8 target=0x7042f2b890 provider=libc.so
+__register_atfork slot=0x6d84f769c0 target=0x7042f26c0c provider=libc.so
+baseline function=0 segment=0 references=0
+altered __register_atfork slot function=0 segment=0 references=1
+restored function=0 segment=0 references=0 protection_before=r-- protection_restored=r--
+# App reiniciada, mismo arranque de Android: slots cambiaron; destinos libc no cambiaron.
+__cxa_finalize   slot=0x6d8867a9b0 target=0x7042f2bb8c provider=libc.so
+__cxa_atexit     slot=0x6d8867a9b8 target=0x7042f2b890 provider=libc.so
+__register_atfork slot=0x6d8867a9c0 target=0x7042f26c0c provider=libc.so
+baseline function=0 segment=0 references=0
+# Después de reiniciar el emulador: cambiaron tanto slots como destinos libc.
+__cxa_finalize   slot=0x711f48c9b0 target=0x74537cfb8c provider=libc.so
+__cxa_atexit     slot=0x711f48c9b8 target=0x74537cf890 provider=libc.so
+__register_atfork slot=0x711f48c9c0 target=0x74537cac0c provider=libc.so
+baseline function=0 segment=0 references=0

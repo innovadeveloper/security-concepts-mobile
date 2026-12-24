@@ -33,6 +33,11 @@ void main() {
           void Function(Pointer<Uint8>)
         >('free');
     final integrity = DynamicLibrary.open('libintegrity.so');
+    final verifyReferences = integrity
+        .lookupFunction<Int32 Function(), int Function()>(
+          'integrity_verify_references',
+        );
+    expect(verifyReferences(), 2); // Target library has not been loaded.
     final compare = integrity.lookupFunction<_CompareNative, _CompareDart>(
       'integrity_compare_sha256',
     );

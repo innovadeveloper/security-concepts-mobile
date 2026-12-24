@@ -10,6 +10,10 @@ class IntegrityBindings {
     _verifySegments = library.lookupFunction<Int32 Function(), int Function()>(
       'integrity_verify_segments',
     );
+    _verifyReferences = library
+        .lookupFunction<Int32 Function(), int Function()>(
+          'integrity_verify_references',
+        );
     _label = library
         .lookupFunction<Pointer<Uint8> Function(), Pointer<Uint8> Function()>(
           'integrity_reference_label',
@@ -18,10 +22,12 @@ class IntegrityBindings {
 
   late final int Function() _verify;
   late final int Function() _verifySegments;
+  late final int Function() _verifyReferences;
   late final Pointer<Uint8> Function() _label;
 
   String verify() => _status(_verify());
   String verifySegments() => _status(_verifySegments());
+  String verifyReferences() => _status(_verifyReferences());
 
   String _status(int status) => switch (status) {
     0 => 'MATCH',

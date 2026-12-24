@@ -165,7 +165,7 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** ampliar la cobertura más allá de una función.
 
-**Estado:** verificación de segmentos debug ARM64 y pruebas comparativas realizadas; pendiente de revisión del usuario. Evidencias y límites en `docs/fundamentals/F07.md`.
+**Estado:** F07 revisado y aprobado por el usuario. Evidencias y límites en `docs/fundamentals/F07.md`.
 
 - [x] F07.01 Estudiar program headers y segmentos ejecutables `PT_LOAD`.
 - [x] F07.02 Definir regiones verificables y documentar exclusiones justificadas por relocaciones u otras modificaciones legítimas.
@@ -181,11 +181,13 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 **Objetivo:** comprender redirecciones que no necesariamente modifican `.text`.
 
-- [ ] F08.01 Estudiar resolución dinámica de símbolos, GOT, PLT, relocaciones y RELRO.
-- [ ] F08.02 Identificar referencias externas de la librería propia mediante herramientas ELF.
-- [ ] F08.03 Diseñar comprobaciones de consistencia de referencias y destinos esperados en el laboratorio.
-- [ ] F08.04 Validar el comportamiento normal frente a cambios de dirección legítimos y escenarios controlados de referencia alterada.
-- [ ] F08.05 Documentar diferencias entre integridad de código, integridad de referencias y CFI.
+**Estado:** implementación y experimentos debug ARM64 realizados; pendiente de revisión del usuario. Evidencias y límites en `docs/fundamentals/F08.md`.
+
+- [x] F08.01 Estudiar resolución dinámica de símbolos, GOT, PLT, relocaciones y RELRO.
+- [x] F08.02 Identificar referencias externas de la librería propia mediante herramientas ELF.
+- [x] F08.03 Diseñar comprobaciones de consistencia de referencias y destinos esperados en el laboratorio.
+- [x] F08.04 Validar el comportamiento normal frente a cambios de dirección legítimos y escenarios controlados de referencia alterada.
+- [x] F08.05 Documentar diferencias entre integridad de código, integridad de referencias y CFI.
 
 **Entregable:** módulo experimental de integridad de referencias y matriz de cobertura.
 

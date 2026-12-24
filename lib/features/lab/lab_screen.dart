@@ -17,6 +17,7 @@ class _LabScreenState extends State<LabScreen> {
   String _result = '';
   String _integrityResult = 'Sin verificar';
   String _segmentResult = 'Sin verificar';
+  String _referenceResult = 'Sin verificar';
 
   @override
   void dispose() {
@@ -39,6 +40,15 @@ class _LabScreenState extends State<LabScreen> {
     watch.stop();
     setState(() {
       _segmentResult = '$result · ${watch.elapsedMicroseconds} µs';
+    });
+  }
+
+  void _verifyReferences() {
+    final watch = Stopwatch()..start();
+    final result = _integrity.verifyReferences();
+    watch.stop();
+    setState(() {
+      _referenceResult = '$result · ${watch.elapsedMicroseconds} µs';
     });
   }
 
@@ -90,6 +100,12 @@ class _LabScreenState extends State<LabScreen> {
               child: const Text('Verificar segmentos'),
             ),
             Text(_segmentResult, key: const Key('segments-result')),
+            const SizedBox(height: 24),
+            ElevatedButton(
+              onPressed: _verifyReferences,
+              child: const Text('Verificar referencias'),
+            ),
+            Text(_referenceResult, key: const Key('references-result')),
           ],
         ),
       ),
