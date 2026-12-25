@@ -1,10 +1,58 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:runtime_integrity_lab/features/lab/integrity_controller.dart';
 import 'package:runtime_integrity_lab/integrity/integrity_service.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'identity channel keeps incompatible and unavailable results distinct',
+    () async {
+      const channel = MethodChannel('runtime_integrity/identity');
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      var response = 'COINCIDE';
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'check');
+        if (response == 'THROW') throw PlatformException(code: 'failed');
+        return response;
+      });
+      final service = IntegrityService();
+      try {
+        expect(
+          await service.checkInstalledIdentity(),
+          InstalledIdentityStatus.matches,
+        );
+        response = 'REFERENCIA_INCOMPATIBLE';
+        expect(
+          await service.checkInstalledIdentity(),
+          InstalledIdentityStatus.incompatible,
+        );
+        response = 'INDETERMINADO';
+        expect(
+          await service.checkInstalledIdentity(),
+          InstalledIdentityStatus.indeterminate,
+        );
+        response = 'unexpected';
+        expect(
+          await service.checkInstalledIdentity(),
+          InstalledIdentityStatus.indeterminate,
+        );
+        response = 'THROW';
+        expect(
+          await service.checkInstalledIdentity(),
+          InstalledIdentityStatus.indeterminate,
+        );
+      } finally {
+        service.dispose();
+        messenger.setMockMethodCallHandler(channel, null);
+      }
+    },
+  );
+
   test('returns typed statuses and only accepts three matches', () async {
     var values = ['MATCH', 'MATCH', 'MATCH'];
     final controller = IntegrityController(evaluator: () async => values);

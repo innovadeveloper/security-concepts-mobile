@@ -1,7 +1,12 @@
 import '../features/lab/integrity_controller.dart';
 
+import 'package:flutter/services.dart';
+
 /// Estado observado por un verificador, no una garantía de seguridad global.
 enum IntegrityStatus { match, mismatch, error }
+
+/// Comparación de referencia con el archivo instalado, independiente de RAM.
+enum InstalledIdentityStatus { matches, incompatible, indeterminate }
 
 /// Resultado de una comprobación conjunta y puntual de las tres regiones.
 class IntegritySnapshot {
@@ -27,6 +32,7 @@ class IntegritySnapshot {
 
 /// Fachada experimental: requiere las bibliotecas y referencias del laboratorio.
 class IntegrityService {
+  static const _identityChannel = MethodChannel('runtime_integrity/identity');
   IntegrityService({IntegrityController? controller})
     : _controller = controller ?? IntegrityController(),
       _ownsController = controller == null;
@@ -47,6 +53,23 @@ class IntegrityService {
       checkedAt: record.at,
       elapsed: record.elapsed,
     );
+  }
+
+  /// Requiere que libtarget.so ya esté cargada. No autentica el proceso.
+  Future<InstalledIdentityStatus> checkInstalledIdentity() async {
+    if (_disposed) throw StateError('IntegrityService ya fue liberado');
+    try {
+      final result = await _identityChannel.invokeMethod<String>('check');
+      return switch (result) {
+        'COINCIDE' => InstalledIdentityStatus.matches,
+        'REFERENCIA_INCOMPATIBLE' => InstalledIdentityStatus.incompatible,
+        _ => InstalledIdentityStatus.indeterminate,
+      };
+    } on PlatformException {
+      return InstalledIdentityStatus.indeterminate;
+    } on MissingPluginException {
+      return InstalledIdentityStatus.indeterminate;
+    }
   }
 
   void setForeground(bool foreground) {

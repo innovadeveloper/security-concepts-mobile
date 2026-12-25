@@ -1,6 +1,7 @@
 #include <cstdint>
 #include <cstring>
 #include <link.h>
+#include <jni.h>
 #include "reference_variant.h"
 #if defined(INTEGRITY_USE_RELEASE_REFERENCE)
 #include "generated/release/f06_reference.h"
@@ -106,4 +107,17 @@ int32_t integrity_target_loader_path(char* output, size_t capacity) {
         return 2;
     }
     return 0;
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_dev_runtimeintegritylab_runtime_1integrity_1lab_MainActivity_loadedTargetPath(JNIEnv* env, jobject) {
+    char path[4096];
+    if (integrity_target_loader_path(path, sizeof(path)) != 0) return nullptr;
+    return env->NewStringUTF(path);
+}
+
+extern "C" JNIEXPORT jstring JNICALL
+Java_dev_runtimeintegritylab_runtime_1integrity_1lab_MainActivity_expectedTargetDigest(JNIEnv* env, jobject) {
+    const char* digest = integrity_reference_elf_sha256();
+    return digest ? env->NewStringUTF(digest) : nullptr;
 }

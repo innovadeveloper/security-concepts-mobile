@@ -218,12 +218,12 @@ F01.02: NDK `28.2.13676358` y CMake `3.22.1` existentes y fijados en Gradle; las
 
 - [~] F10.01 Ejecutar la matriz completa en versión vulnerable y protegida. Avance parcial: CP02 probó adjunción Frida de solo lectura en release; sigue pendiente la matriz completa y el hook de observación sin cambio persistente de bytes.
 - [ ] F10.02 Repetir pruebas en debug y release, con reinicios y sesiones prolongadas.
-- [ ] F10.03 Medir falsos positivos, falsos negativos, cobertura y tiempos de detección.
+- [ ] F10.03 Medir falsos positivos, falsos negativos, cobertura y tiempos de detección. Parcial: resumen reproducible de 60 comprobaciones normales y duraciones en `docs/fundamentals/F10.md`; falta ampliar escenarios, muestras y dispositivos para estimar tasas.
 - [x] F10.04 Documentar resultados reales, no solo resultados esperados.
 - [x] F10.05 Preparar una interfaz reutilizable y documentar cómo integrar el módulo en otra app Flutter.
 - [x] F10.06 Revisar riesgos residuales y preparar un backlog separado de endurecimiento, root y backend.
 - [x] F10.07 Validar automáticamente las referencias del APK debug ARM64 durante `assembleDebug`; probar coincidencia y rechazo de referencias desactualizadas.
-- [ ] F10.08 Diseñar identificación explícita de referencia incompatible en ejecución, sin confundirla con modificación de memoria. Diseño y resumen ELF estructurado en `docs/diseno-identidad-referencias.md`; asociación al ELF cargado, comparación y validación CP08 siguen pendientes.
+- [ ] F10.08 Diseñar identificación explícita de referencia incompatible en ejecución, sin confundirla con modificación de memoria. Comparación experimental separada validada en caso normal debug ARM64; faltan CP08, errores, release y asociación robusta del ELF cargado. Ver `docs/diseno-identidad-referencias.md`.
 - [x] F10.09 Generar y validar referencias separadas para release ARM64 y comprobar el caso normal en Android.
 - [x] F10.10 Comprobar en release una alteración controlada de la función propia, la respuesta de la operación local y la restauración.
 

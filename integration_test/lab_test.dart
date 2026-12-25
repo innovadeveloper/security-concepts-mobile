@@ -45,6 +45,8 @@ void main() {
     }
     final service = IntegrityService();
     try {
+      final identity = await tester.runAsync(service.checkInstalledIdentity);
+      expect(identity, InstalledIdentityStatus.matches);
       final snapshot = await tester.runAsync(service.check);
       expect(snapshot, isNotNull);
       expect(snapshot!.function, IntegrityStatus.match);
