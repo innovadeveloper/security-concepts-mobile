@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:ffi';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +14,35 @@ void main() {
 
   testWidgets('integrity service returns native debug results', (tester) async {
     TargetBindings(); // Load the target before asking the verifier.
+    final libc = DynamicLibrary.open('libc.so');
+    final malloc = libc
+        .lookupFunction<
+          Pointer<Uint8> Function(UintPtr),
+          Pointer<Uint8> Function(int)
+        >('malloc');
+    final free = libc
+        .lookupFunction<
+          Void Function(Pointer<Uint8>),
+          void Function(Pointer<Uint8>)
+        >('free');
+    final loaderPath = DynamicLibrary.open('libintegrity.so')
+        .lookupFunction<
+          Int32 Function(Pointer<Uint8>, UintPtr),
+          int Function(Pointer<Uint8>, int)
+        >('integrity_target_loader_path');
+    final buffer = malloc(4096);
+    try {
+      expect(loaderPath(nullptr, 0), 2);
+      expect(loaderPath(buffer, 1), 2);
+      expect(buffer[0], 0);
+      expect(loaderPath(buffer, 4096), 0);
+      final bytes = buffer.asTypedList(4096);
+      final end = bytes.indexOf(0);
+      expect(end, greaterThan(0));
+      expect(utf8.decode(bytes.sublist(0, end)), endsWith('/libtarget.so'));
+    } finally {
+      free(buffer);
+    }
     final service = IntegrityService();
     try {
       final snapshot = await tester.runAsync(service.check);

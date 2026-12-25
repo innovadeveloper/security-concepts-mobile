@@ -17,6 +17,28 @@ struct Search {
     int matches = 0;
 };
 
+struct PathSearch {
+    char* output;
+    size_t capacity;
+    int matches = 0;
+    bool copied = false;
+};
+
+int find_target_path(struct dl_phdr_info* info, size_t, void* opaque) {
+    auto* search = static_cast<PathSearch*>(opaque);
+    const char* path = info->dlpi_name;
+    if (!path) return 0;
+    const char* name = std::strrchr(path, '/');
+    if (!name || std::strcmp(name + 1, "libtarget.so") != 0) return 0;
+    ++search->matches;
+    const size_t length = std::strlen(path);
+    if (length < search->capacity) {
+        std::memcpy(search->output, path, length + 1);
+        search->copied = true;
+    }
+    return 0;
+}
+
 int find_target(struct dl_phdr_info* info, size_t, void* opaque) {
     auto* search = static_cast<Search*>(opaque);
     const char* name = info->dlpi_name;
@@ -60,4 +82,28 @@ const char* integrity_reference_label() {
 #else
     return kReferenceLabel;
 #endif
+}
+
+// Artifact identity expected by this build. This does not verify the loaded ELF.
+extern "C" __attribute__((visibility("default")))
+const char* integrity_reference_elf_sha256() {
+#if !defined(INTEGRITY_REFERENCE_SUPPORTED)
+    return nullptr;
+#else
+    return kReferenceElfSha256;
+#endif
+}
+
+// Loader-reported name only; the caller must independently validate its source.
+extern "C" __attribute__((visibility("default")))
+int32_t integrity_target_loader_path(char* output, size_t capacity) {
+    if (!output || capacity == 0) return 2;
+    output[0] = '\0';
+    PathSearch search{output, capacity};
+    dl_iterate_phdr(find_target_path, &search);
+    if (search.matches != 1 || !search.copied) {
+        output[0] = '\0';
+        return 2;
+    }
+    return 0;
 }

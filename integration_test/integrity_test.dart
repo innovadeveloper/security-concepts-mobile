@@ -33,6 +33,17 @@ void main() {
           void Function(Pointer<Uint8>)
         >('free');
     final integrity = DynamicLibrary.open('libintegrity.so');
+    final referenceDigest = integrity.lookupFunction<
+      Pointer<Uint8> Function(),
+      Pointer<Uint8> Function()
+    >('integrity_reference_elf_sha256');
+    final digestPointer = referenceDigest();
+    expect(digestPointer, isNot(nullptr));
+    expect(
+      ascii.decode(digestPointer.asTypedList(64)),
+      'ede778dd158a0fd49ad8590998864a4d96b30bc18f680a8bfbb9633f34073755',
+    );
+    expect(digestPointer[64], 0);
     final verifyReferences = integrity
         .lookupFunction<Int32 Function(), int Function()>(
           'integrity_verify_references',

@@ -1,0 +1,18 @@
+F10 CP02 — agente adjunto en modo de solo lectura
+Fecha: 2026-12-24
+Dispositivo: emulador Android 13, arm64-v8a
+Aplicación: dev.runtimeintegritylab.runtime_integrity_lab, variante release
+Región: primeros 32 bytes de calculate_value en libtarget.so
+Procedimiento: Frida 17.26.0 adjuntado al proceso existente; modo `sample` lee bytes y no instala Interceptor ni reemplaza retornos. Duración configurada: 40 s.
+
+Salida del agente:
+{"event":"before","mode":"sample","bytes":"a800805209781f530800b872292900110800080b207d880ac0035fd6c0035fd6"}
+{"event":"ready","mode":"sample","bytes":"a800805209781f530800b872292900110800080b207d880ac0035fd6c0035fd6"}
+Experiment active for 40 seconds.
+Detached.
+
+Observación de la app durante la ventana del agente: la captura `cp02-release-agent.png` muestra `MATCH/MATCH/MATCH` en los tres controles (función, segmento y referencias) y una operación local permitida. La pantalla estaba configurada para verificación periódica de un segundo; la captura es una muestra durante la ventana, no un log completo de sus 40 segundos.
+
+Resultado: los bytes muestreados antes y después de adjuntar el agente son idénticos y la comprobación visible permaneció en MATCH. Esto cubre adjunción más lectura del rango en esta configuración. No demuestra que todo hook de observación deje intacta la región ni que no haya cambios transitorios entre capturas.
+
+Limpieza: sesión Frida desconectada; servidor temporal eliminado del emulador y adb volvió a `uid=2000(shell)`.
