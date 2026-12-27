@@ -1,0 +1,16 @@
+name: adjoe_protections
+description: Android security SDK adapter for Flutter.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: ^3.13.7
+  flutter: '>=3.3.0'
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: io.adjoe.protections
+        pluginClass: AdjoeProtectionsPlugin

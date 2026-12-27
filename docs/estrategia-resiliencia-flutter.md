@@ -155,3 +155,99 @@ Pipeline por app: compilar ELF objetivo → extraer del artefacto final de la va
 Configuración propuesta para piloto, no garantía temporal: una comprobación tras cargar bibliotecas y antes de habilitar operaciones sensibles; otra en cada reanudación; otra fresca antes de cada operación sensible; y en primer plano una periódica inicial cada 30 segundos, configurable por producto. En segundo plano suspender el timer y comprobar al volver. Evitar solapamientos y conservar fecha/edad del último resultado; un timeout produce `ERROR`, no éxito. Si la operación requiere estado fresco, no reutilizar el resultado periódico como sustituto de una comprobación nueva. Ajustar frecuencia tras medir batería, latencia y falsos positivos en dispositivos reales.
 
 Para aceptar la integración: CI demuestra manifiesto correcto por app/variante/ABI y falla ante cambio de ELF; UI y backend diferencian los cuatro estados; ensayos autorizados cubren hook antes de primera comprobación, durante uso, transitorio, GOT alterada, error de lectura, reanudación y ausencia de red/Play; el backend rechaza token inválido, desafío vencido o reutilizado y operación modificada. Medir resultados sin prometer detección instantánea ni invulnerabilidad.
+
+## Casos de uso: WSO2 IS y ciclo de vida
+
+### Autenticación contra WSO2 Identity Server
+
+El objetivo práctico es reducir el riesgo de que una sesión o un flujo de autenticación se manipule con hooks, proteger tokens y evitar que el cliente declare por sí mismo que está íntegro. La app debe usar Authorization Code con PKCE mediante navegador del sistema/AppAuth, validar `state`, `nonce`, issuer, audience, expiración y firma de tokens según el estándar OIDC, y no incrustar secreto de cliente en la app móvil. Para acceso a recursos propios, la API debe validar access token, scopes/audience y autorización en cada petición. La app nunca debe enviar el password del usuario a un endpoint nativo propio ni registrar tokens en logs.
+
+Contrato de flujo sugerido:
+
+1. Flutter pide `preflight(AUTH_START)` al módulo de integridad antes de abrir el navegador. Evalúa función/segmento/GOT y señales locales disponibles; regresa estado por check y política sugerida.
+2. Si la política local permite seguir, Flutter inicia OIDC Authorization Code + PKCE. Estos checks no prueban que no exista hook y no deben modificar la validación OIDC.
+3. Al volver del redirect, Flutter valida el resultado OIDC mediante el cliente establecido y ejecuta `preflight(AUTH_COMPLETE)` antes de intercambiar código o guardar tokens. El backend sigue validando el token y el estado de sesión.
+4. Para riesgos altos, la app solicita al backend un desafío de integridad; el backend exige un token de Play Integrity ligado a ese desafío y decide si permite crear/renovar sesión. WSO2 autentica identidad; la API de negocio aplica la política de riesgo. No trasladar a WSO2 una señal local sin verificación servidor-servidor.
+5. Si hay `MISMATCH`, bloquear el intercambio/operación de alto riesgo o pedir un canal de recuperación. Si hay `ERROR`/sin attestation, diferenciar indisponibilidad de evidencia de manipulación y aplicar una política explícita.
+
+No hay una integración genérica donde WSO2 IS valide directamente los bytes de memoria de la app. La comprobación local puede ser saltada; Play Integrity puede reforzar el flujo si el backend valida su token. Si se integra un authenticator o extensión personalizada de WSO2, debe recibir una evidencia verificable por servidor y un desafío anti-replay, no un campo `integrity=true` enviado por Flutter. Confirmar las capacidades concretas de versión/configuración de WSO2 antes de diseñar ese adaptador.
+
+### Arranque, reanudación y recarga
+
+“Recarga” debe distinguir tres eventos: inicio de proceso (cold start), reanudación desde background y Flutter hot reload. Hot reload es una herramienta de desarrollo; no es una frontera de seguridad de producción. Para producción:
+
+- En `Application`/`MainActivity`, cargar el módulo nativo y ejecutar una comprobación temprana de disponibilidad/configuración. Evitar hacer trabajo de hash pesado en el hilo principal.
+- En el primer isolate de Flutter, correr `preflight(APP_START)` antes de habilitar navegación u operaciones sensibles. Registrar resultado con generación de proceso y hora monotónica.
+- En `AppLifecycleState.resumed`, correr `preflight(RESUME)` antes de habilitar de nuevo operaciones sensibles.
+- Antes de inicio/completado de autenticación y cada operación sensible, solicitar una comprobación fresca. Un resultado viejo no se reutiliza como si fuera actual.
+- En foreground, un hilo nativo puede ejecutar controles periódicos complementarios. No existe garantía de que el hilo gane contra Frida: un hook puede estar activo antes del arranque, atacar JNI o falsear el resultado. Diseñar el arranque como una capa más y apoyar decisiones de servidor con atestación.
+
+La estrategia no debe decir “detectó Frida” si solo observó `MISMATCH`: usar `TAMPER_SUSPECTED` o `INTEGRITY_MISMATCH`, porque el cambio puede venir de otra instrumentación, parche, variante incorrecta o bug de build. `FRIDA_INDICATOR` se reserva para checks específicos (por ejemplo, marcador o endpoint conocido), igualmente con score/confianza y limitaciones.
+
+## Contratos nativos propuestos
+
+No recomiendo una `.so` por cada verificación. Para una primera biblioteca distribuible, usar dos módulos lógicos y una fachada estable:
+
+| Componente | Responsabilidad | Ejemplos de API conceptual |
+| --- | --- | --- |
+| `libtarget.so` o biblioteca de la app | Código/funciones de negocio que se quieren proteger; no debe conocer política anti-Frida | símbolos de negocio; no exponer memoria interna innecesariamente |
+| `libintegrity.so` | Descubrimiento ELF y verificaciones de función, segmento, GOT y checks futuros | `integrity_init`, `integrity_check(request, result)`, `integrity_get_capabilities`, `integrity_shutdown` |
+| wrapper Flutter/Dart | FFI, serialización de estado, ciclo de vida y llamadas al backend | `IntegrityService.preflight(reason)` y resultados tipados |
+
+Dos `.so` bastan para el primer producto porque separan el objetivo de la biblioteca verificadora. Dentro de `libintegrity.so`, separar archivos C/C++ por subsistema (manifest, ELF discovery, code checks, reference checks, environment checks) y mantener una sola ABI pública. Más `.so` solo convienen si se distribuye un SDK con dependencias/actualización independientes o si se necesita aislar un componente; aumentan carga, resolución de símbolos, superficie de empaquetado y referencias por artefacto. El verificador también puede ser hookeado; no gana confianza por vivir en una biblioteca aparte.
+
+Contrato C ABI sugerido, versión 1:
+
+```c
+typedef enum { INTEGRITY_MATCH, INTEGRITY_MISMATCH,
+               INTEGRITY_ERROR, INTEGRITY_UNAVAILABLE } integrity_status;
+typedef enum { CHECK_FUNCTION, CHECK_EXEC_SEGMENT, CHECK_REFERENCE,
+               CHECK_DEBUGGER, CHECK_MEMORY_MAP } integrity_check_id;
+typedef enum { REASON_APP_START, REASON_RESUME, REASON_AUTH_START,
+               REASON_AUTH_COMPLETE, REASON_SENSITIVE_OPERATION,
+               REASON_PERIODIC } integrity_reason;
+
+typedef struct {
+  uint32_t struct_size;
+  uint32_t schema_version;
+  integrity_check_id check_id;
+  integrity_status status;
+  uint32_t reason_code;
+  uint64_t duration_us;
+  uint64_t observed_at_monotonic_ms;
+} integrity_check_result;
+
+int32_t integrity_init(const integrity_config_v1 *config);
+int32_t integrity_check(const integrity_request_v1 *request,
+                        integrity_result_v1 *out_result);
+int32_t integrity_get_capabilities(integrity_capabilities_v1 *out_caps);
+void integrity_shutdown(void);
+```
+
+Los structs llevan `struct_size` y versión para poder evolucionar sin romper consumidores. El contrato debe definir quién asigna/libera memoria, alineación, thread safety, reentrancia, timeout, códigos de error y compatibilidad ABI. El módulo nativo devuelve observaciones; **no** decide si autenticar, bloquear cuenta o cerrar app. La fachada Dart transforma el resultado, y la política de sesión/riesgo vive en backend.
+
+`integrity_init` carga manifiesto por variante/ABI y valida configuración. `integrity_check` acepta motivo, lista de checks y límite de tiempo; retorna un resultado por señal, no un booleano agregado. FFI síncrona solo para llamadas pequeñas; para scans potencialmente lentos, invocar desde isolate/worker y definir que timeout no cancela necesariamente una llamada C++ bloqueada. No pasar punteros Dart temporales a trabajo asíncrono.
+
+Configuración distribuible: `application_id`, variante (`debug`, `release`, flavors), ABI, `manifest_schema`, `manifest_id`, build/version esperados, reglas habilitadas, periodicidad y modo de política. Secrets no van en esta configuración. Los manifiestos se generan desde el artefacto final por app/variant/ABI; el paquete del SDK incluye manifests de cada variant permitida o un asset firmado/verificado según el modelo. La CI del consumidor comprueba que la región objetivo no cambió después de generar referencias. Para debug permitir referencias de laboratorio; release debe fallar el build ante referencia ausente o incompatible. No usar una referencia universal entre clientes.
+
+## Contrato de aplicación y respuesta para autenticación
+
+La interfaz Dart debería recibir un objeto semejante a:
+
+```json
+{
+  "schemaVersion": 1,
+  "appBuild": "com.example.app:2.4.0+240:release:arm64-v8a",
+  "reason": "AUTH_COMPLETE",
+  "observedAtMonotonicMs": 9182331,
+  "checks": [
+    {"id":"FUNCTION","status":"MATCH","durationUs":420},
+    {"id":"EXEC_SEGMENT","status":"MATCH","durationUs":810},
+    {"id":"REFERENCE","status":"MATCH","durationUs":690}
+  ]
+}
+```
+
+Este objeto es evidencia diagnóstica no confiable, no credencial. En backend enviar `checks` junto con request id, sesión, desafío y token de attestation; limitar tamaño/rate y evitar datos que permitan fingerprinting innecesario. Backend devuelve decisión (`ALLOW`, `STEP_UP`, `DENY`, `RETRY`) y código de razón estable; nunca devuelve detalles que ayuden a ajustar evasiones. Correlacionar telemetría de forma minimizada.
+
+Para `AUTH_START`, usar resultado local solo para advertencia/telemetría o frenar temporalmente un flujo de alto riesgo. Para `AUTH_COMPLETE`, volver a medir y requerir token server-verificable si la política lo exige. Durante sesión, volver a medir al reanudar y antes de renovar token/operación crítica. Los hooks pueden instalarse antes de `AUTH_START`, entre checks o en la capa HTTP/OIDC; por eso proteger también TLS, validar tokens en WSO2/API y reducir el valor de una sesión robada con expiración y revocación apropiadas.
