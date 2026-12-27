@@ -1,0 +1,10 @@
+flutter test integration_test/integrity_test.dart \
+  -d emulator-5554 \
+  --reporter expanded
+00:00 +0: loading /Users/kenny/Projects/FlutterProjects/security-concepts-mobile/integration_test/integrity_test.dart
+Running Gradle task 'assembleDebug'...                              7,7s
+✓ Built build/app/outputs/flutter-apk/app-debug.apk
+Installing build/app/outputs/flutter-apk/app-debug.apk...        2.899ms
+00:00 +0: SHA-256 comparison distinguishes match, mismatch and error
+00:02 +1: (tearDownAll)
+00:04 +1: All tests passed
