@@ -46,6 +46,17 @@ python3 tools/build/generate_integrity_references.py \
 
 Para release se usa `--variant release` con el APK release final. El APK release del ejemplo se generó después de añadir `releaseImplementation(project(":integration_test"))` al harness Android para resolver la referencia de su registrante generado. Tanto debug como release se cotejaron contra el ELF final empaquetado.
 
+Para incorporar la comprobación al pipeline, conserva los headers que se usaron para compilar el AAR y verifica el APK final con ellos, sin regenerarlos en ese paso:
+
+```sh
+python3 tools/build/verify_adjoe_apk.py RUTA_AL_APK_FINAL \
+  --variant release \
+  --manifest tools/build/manifests/adjoe-integrity-reference-v1.json \
+  --reference-dir RUTA_A_HEADERS_DEL_BUILD
+```
+
+El comando falla si los headers difieren de los generados a partir del APK, falta una biblioteca, se identifica el stub conocido o el verificador no contiene el digest del ELF objetivo. La presencia de ese digest no demuestra que todos los headers se incorporaron realmente al binario. El pipeline todavía debe conectarse y preservar las referencias como artefactos del build; los splits AAB aún no están cubiertos.
+
 ## Límites y siguiente trabajo
 
 El manifiesto v1 acepta solo `arm64-v8a`, un objetivo por manifiesto y referencias por variante. No hay una canalización que genere y archive manifiestos para múltiples apps/ABI/flavors, ni verificación de todos los splits AAB. El SHA-256 del ELF generado identifica los bytes de build, pero no autentica por sí mismo el artefacto ni demuestra que el ELF cargado sea el firmado por el publicador. SW-303 y SW-304 cubren la automatización pendiente; SW-305 separará hash, ubicación y certificado de firma.

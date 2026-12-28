@@ -19,9 +19,11 @@ android {
             val opensslDir = providers.gradleProperty("adjoeOpenSslDir").orNull ?: ""
             val caHeader = providers.gradleProperty("adjoeCaHeader").orNull ?: ""
             val integrityReferenceDir = providers.gradleProperty("adjoeIntegrityReferenceDir").orNull ?: ""
+            val armv7ReferenceDir = providers.gradleProperty("adjoeArmv7IntegrityReferenceDir").orNull ?: ""
             arguments += "-DADJOE_OPENSSL_DIR=$opensslDir"
             arguments += "-DADJOE_CA_HEADER=$caHeader"
             arguments += "-DADJOE_INTEGRITY_REFERENCE_DIR=$integrityReferenceDir"
+            arguments += "-DADJOE_ARMV7_INTEGRITY_REFERENCE_DIR=$armv7ReferenceDir"
         } }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }

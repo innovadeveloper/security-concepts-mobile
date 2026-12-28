@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Produce an experimental signed update envelope from exact payload bytes.
+"""Produce a signed update envelope from exact payload bytes.
 
 Keep the Ed25519 private key outside the repository and the web server.
-This tool does not publish the output. The native updater is not connected yet.
+This tool does not publish the output. The native updater verifies the envelope.
 """
 import argparse
 import base64

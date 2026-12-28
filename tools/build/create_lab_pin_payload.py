@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Create an experimental, unsigned policy payload from the build manifest.
+"""Create an unsigned native update payload from a policy manifest.
 
-The native updater does not yet consume this format. Sign the resulting bytes
-with sign_lab_update.py; never place the signing key on the web server.
+Sign the resulting bytes with sign_lab_update.py; never place the signing key
+on the web server. The native updater consumes the signed envelope.
 """
 import argparse
 import json
