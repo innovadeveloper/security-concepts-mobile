@@ -75,7 +75,8 @@ class AdjoeProtectionsPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, A
                     val args = call.arguments as? Map<*, *> ?: throw IllegalArgumentException()
                     val alias = args["alias"] as? String ?: throw IllegalArgumentException()
                     value = currentSdk.enforceStartupPinning(alias)
-                    closeActivity = (value as? Map<*, *>)?.get("status") != "ALLOWED"
+                    val gate = value as? Map<*, *>
+                    closeActivity = gate?.get("status") != "ALLOWED" && gate?.get("action") != "NOTIFY_APP"
                 }
                 "verifyNativeTls", "configureNativeTls" -> {
                     val args = call.arguments as? Map<*, *> ?: throw IllegalArgumentException()

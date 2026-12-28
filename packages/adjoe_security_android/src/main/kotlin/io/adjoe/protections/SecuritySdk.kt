@@ -294,7 +294,8 @@ class SecuritySdk(context: Context) {
             0 -> "OK"; 1 -> "NETWORK_ERROR"; 2 -> "TLS_OR_CERTIFICATE_ERROR"; 3 -> "PIN_MISMATCH"
             4 -> "INVALID_CONFIGURATION"; 6 -> "UPDATE_NOT_CONFIGURED"; 7 -> "ALIAS_NOT_FOUND"
             8 -> "SIGNATURE_INVALID"; 9 -> "POLICY_INVALID"; 10 -> "STORAGE_ERROR"
-            11 -> "POLICY_NOT_STORED"; 12 -> "VERSION_ROLLBACK_OR_CONFLICT"; else -> "INTERNAL_ERROR"
+            11 -> "POLICY_NOT_STORED"; 12 -> "VERSION_ROLLBACK_OR_CONFLICT"
+            13 -> "POLICY_PINS_UNVERIFIED"; else -> "INTERNAL_ERROR"
         }
         return mapOf("schemaVersion" to 1, "status" to if (code == 0) "OK" else if (code == 6 || code == 11) "UNAVAILABLE" else "ERROR", "reasonCode" to reason)
     }
@@ -361,6 +362,9 @@ class SecuritySdk(context: Context) {
             mapOf("status" to "ERROR", "reasonCode" to (e.message ?: "INTERNAL_ERROR"))
         }
         val allowed = verification["reasonCode"] == "OK"
+        // Only an unreachable endpoint may be delegated to the app; pin, CA and policy failures always close.
+        val notifyApp = !allowed && verification["reasonCode"] == "NETWORK_ERROR" &&
+            NativeSignals.startupNetworkErrorPolicy() == 1
         return mapOf(
             "schemaVersion" to 1,
             "status" to if (allowed) "ALLOWED" else "BLOCKED",
@@ -368,7 +372,11 @@ class SecuritySdk(context: Context) {
             "alias" to alias,
             "update" to update,
             "verification" to verification,
-            "action" to if (allowed) "CONTINUE" else "CLOSE_ACTIVITY"
+            "action" to when {
+                allowed -> "CONTINUE"
+                notifyApp -> "NOTIFY_APP"
+                else -> "CLOSE_ACTIVITY"
+            }
         )
     }
 

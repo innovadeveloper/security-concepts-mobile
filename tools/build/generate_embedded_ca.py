@@ -9,13 +9,15 @@ import re
 import subprocess
 
 PEM = re.compile(rb"\A-----BEGIN CERTIFICATE-----\s+([A-Za-z0-9+/=\s]+)-----END CERTIFICATE-----\s*\Z")
+NETWORK_ERROR_ACTIONS = {'CLOSE_APP': 0, 'NOTIFY_APP': 1}
 HOST = re.compile(r"(?=.{1,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
 
 
 def generate(manifest, output):
     config = json.loads(manifest.read_text(encoding='utf-8'))
-    if not isinstance(config, dict) or set(config) not in ({'schemaVersion', 'domains'}, {'schemaVersion', 'domains', 'update'}) or config['schemaVersion'] != 1:
-        raise ValueError('Expected schemaVersion 1, domains, and optional update')
+    if (not isinstance(config, dict) or not {'schemaVersion', 'domains'} <= set(config)
+            or not set(config) <= {'schemaVersion', 'domains', 'update', 'startupGate'} or config['schemaVersion'] != 1):
+        raise ValueError('Expected schemaVersion 1, domains, and optional update and startupGate')
     if not isinstance(config['domains'], list) or not 1 <= len(config['domains']) <= 32:
         raise ValueError('Expected 1 to 32 domains')
     entries = []
@@ -97,6 +99,11 @@ def generate(manifest, output):
         lines.append('static constexpr bool kUpdateConfigured = true;')
     else:
         lines.append('static constexpr bool kUpdateConfigured = false;')
+    gate = config.get('startupGate', {'onNetworkError': 'CLOSE_APP'})
+    if not isinstance(gate, dict) or set(gate) != {'onNetworkError'} or gate['onNetworkError'] not in NETWORK_ERROR_ACTIONS:
+        raise ValueError('startupGate requires onNetworkError: CLOSE_APP or NOTIFY_APP')
+    lines.append('// Startup gate on NETWORK_ERROR: 0 closes the activity, 1 returns the result to the app.')
+    lines.append(f'static constexpr int kStartupNetworkErrorAction = {NETWORK_ERROR_ACTIONS[gate["onNetworkError"]]};')
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text('\n'.join(lines) + '\n', encoding='utf-8')
 

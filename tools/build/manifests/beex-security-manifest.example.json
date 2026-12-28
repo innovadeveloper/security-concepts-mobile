@@ -15,5 +15,8 @@
     "endpointAlias": "PAYMENTS_API",
     "path": "/security/pins",
     "signingPublicKey": "keys/update-ed25519-public.pem"
+  },
+  "startupGate": {
+    "onNetworkError": "CLOSE_APP"
   }
 }

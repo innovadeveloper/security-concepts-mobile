@@ -26,6 +26,10 @@ internal object NativeSignals {
     private external fun loadStoredUpdate(directory: String): Int
     private external fun verifyStoredAlias(directory: String, alias: String): Int
     private external fun integrityChecksNative(): IntArray
+    private external fun startupNetworkErrorAction(): Int
+
+    /** 1 when the build manifest asks the app to handle startup NETWORK_ERROR; otherwise 0 (close). */
+    fun startupNetworkErrorPolicy(): Int = if (!loaded) 0 else try { startupNetworkErrorAction() } catch (_: LinkageError) { 0 }
 
     fun verifyPolicyAlias(directory: String, alias: String): Int = if (!loaded) 6 else try { verifyStoredAlias(directory, alias) } catch (_: LinkageError) { 6 }
 

@@ -224,6 +224,23 @@ Java_io_adjoe_protections_NativeSignals_storeDownloadedUpdate(JNIEnv* env, jobje
     }
     const auto now = std::time(nullptr);
     if (now <= 0) return 9;
+    AdjoeUpdatePolicy candidate;
+    if (!adjoe_validate_update_policy(payload, static_cast<uint64_t>(now), allowed, candidate)) return 9;
+    AdjoeUpdatePolicy current;
+    const int state = adjoe_load_signed_policy(path, reinterpret_cast<const char*>(kUpdatePublicKey),
+                                               static_cast<uint64_t>(now), allowed, current);
+    // Before persisting a newer version, prove its CA and pins reach the update endpoint.
+    // Otherwise a signed policy with wrong pins would block every later update.
+    if (state != 0 || candidate.version > current.version) {
+        const AdjoePolicyDomain* endpoint = nullptr;
+        for (const auto& item : candidate.domains) if (item.alias == kUpdateAlias) { endpoint = &item; break; }
+        if (!endpoint) return 9;
+        std::string bundle;
+        for (const auto& ca : endpoint->ca_pem) bundle += ca;
+        const int probe = check(endpoint->host, 443, bundle, endpoint->pins);
+        if (probe == 1) return 1;
+        if (probe != 0) return 13;
+    }
     const int stored = adjoe_store_signed_policy(path, envelope, reinterpret_cast<const char*>(kUpdatePublicKey),
                                                  static_cast<uint64_t>(now), allowed);
     return stored == 0 ? 0 : stored == 4 ? 12 : stored == 2 ? 9 : 10;
@@ -382,6 +399,15 @@ int32_t adjoe_tls_check_alias(const char* alias) {
 #else
     (void)alias;
     return 6;
+#endif
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_io_adjoe_protections_NativeSignals_startupNetworkErrorAction(JNIEnv*, jobject) {
+#ifdef ADJOE_CA_HEADER
+    return kStartupNetworkErrorAction;
+#else
+    return 0;
 #endif
 }
 

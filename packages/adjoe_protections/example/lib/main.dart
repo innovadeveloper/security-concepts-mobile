@@ -15,6 +15,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
   final _sdk = AdjoeProtections();
   String _output = 'Sin ejecutar';
   String _gateStatus = 'CHECKING';
+  String _gateAction = '';
 
   @override
   void initState() {
@@ -27,6 +28,7 @@ class _ExampleScreenState extends State<ExampleScreen> {
       final result = await _sdk.enforceStartupPinning(alias: 'PAYMENTS_API');
       if (mounted) setState(() {
         _gateStatus = '${result['status']}';
+        _gateAction = '${result['action']}';
         _output = '$result';
       });
     } on PlatformException catch (error) {
@@ -53,7 +55,24 @@ class _ExampleScreenState extends State<ExampleScreen> {
           padding: const EdgeInsets.all(24),
           child: _gateStatus == 'CHECKING'
               ? const Center(child: CircularProgressIndicator())
-              : _gateStatus != 'ALLOWED'
+              : _gateAction == 'NOTIFY_APP'
+                  ? Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('Sin conexión o error de red: no se pudo verificar el canal seguro.'),
+                          ElevatedButton(
+                            onPressed: () {
+                              setState(() => _gateStatus = 'CHECKING');
+                              _checkStartupPinning();
+                            },
+                            child: const Text('Reintentar'),
+                          ),
+                          SelectableText(_output),
+                        ],
+                      ),
+                    )
+                  : _gateStatus != 'ALLOWED'
                   ? Center(child: Text('Acceso bloqueado por pinning.\n$_output'))
                   : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

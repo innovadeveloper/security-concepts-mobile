@@ -38,6 +38,18 @@ class EmbeddedCaGeneratorTest(unittest.TestCase):
             with self.subTest(host=host, paths=paths), self.assertRaises(ValueError):
                 self.run_generator({'schemaVersion': 1, 'domains': [{'alias': 'API', 'host': host, 'caCertificates': paths, 'pins': self.pins}]})
 
+    def test_startup_gate_network_error_action(self):
+        domain = {'alias': 'API', 'host': 'api.example.com', 'caCertificates': ['ca.pem'], 'pins': self.pins}
+        self.run_generator({'schemaVersion': 1, 'domains': [domain]})
+        self.assertIn('kStartupNetworkErrorAction = 0;', self.output.read_text())
+        for action, value in [('CLOSE_APP', 0), ('NOTIFY_APP', 1)]:
+            with self.subTest(action=action):
+                self.run_generator({'schemaVersion': 1, 'domains': [domain], 'startupGate': {'onNetworkError': action}})
+                self.assertIn(f'kStartupNetworkErrorAction = {value};', self.output.read_text())
+        for gate in [{'onNetworkError': 'IGNORE'}, {}, {'onNetworkError': 'NOTIFY_APP', 'extra': 1}, 'NOTIFY_APP']:
+            with self.subTest(gate=gate), self.assertRaises(ValueError):
+                self.run_generator({'schemaVersion': 1, 'domains': [domain], 'startupGate': gate})
+
 
 if __name__ == '__main__':
     unittest.main()

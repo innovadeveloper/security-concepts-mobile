@@ -128,7 +128,7 @@ El esquema siguiente es una **plantilla**, no una configuración operativa; reem
 }
 ```
 
-Los pins del ejemplo son ficticios, no un respaldo válido. Guardar el JSON como `$ADJOE_POLICY`, colocar a su lado `ca-publica.pem` y `update-public.pem` reales, y validar antes del build:
+Opcionalmente, añadir al nivel superior `"startupGate": {"onNetworkError": "CLOSE_APP"}` (valor por defecto) o `"NOTIFY_APP"` para que, sin red en el arranque, la app reciba `action: NOTIFY_APP` y muestre su propio aviso en vez de cerrarse; los errores de pin, CA o política siempre cierran. Los pins del ejemplo son ficticios, no un respaldo válido. Guardar el JSON como `$ADJOE_POLICY`, colocar a su lado `ca-publica.pem` y `update-public.pem` reales, y validar antes del build:
 
 ```sh
 python3 tools/build/generate_embedded_ca.py "$ADJOE_POLICY" \

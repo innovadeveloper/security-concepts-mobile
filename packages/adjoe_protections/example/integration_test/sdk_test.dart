@@ -52,7 +52,9 @@ void main() {
     expect(((await sdk.collectSignals())['checks'] as List).firstWhere((c) => c['checkId'] == 'PACKAGE_IDENTITY')['status'], 'DETECTED');
     await expectLater(sdk.initialize(expectedPackage: 'example.different', expectedSigners: ['bad']),
         throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'INVALID_ARGUMENT')));
-    expect((await sdk.verifyIntegrity())['reasonCode'], 'INTEGRITY_REFERENCE_NOT_CONFIGURED');
+    // Depends on whether the consumed AAR was built with integrity references.
+    expect(['INTEGRITY_REFERENCE_NOT_CONFIGURED', 'ALL_REFERENCES_MATCH'],
+        contains((await sdk.verifyIntegrity())['reasonCode']));
     await sdk.close();
     await sdk.close();
     await expectLater(sdk.verifyIntegrity(), throwsA(isA<PlatformException>().having((e) => e.code, 'code', 'CLOSED')));

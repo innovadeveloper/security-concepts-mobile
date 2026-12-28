@@ -60,6 +60,8 @@ extern "C" JNIEXPORT jint JNICALL
 Java_io_adjoe_protections_NativeSignals_loadStoredUpdate(JNIEnv*, jobject, jstring) { return 6; }
 extern "C" JNIEXPORT jint JNICALL
 Java_io_adjoe_protections_NativeSignals_verifyStoredAlias(JNIEnv*, jobject, jstring, jstring) { return 6; }
+extern "C" JNIEXPORT jint JNICALL
+Java_io_adjoe_protections_NativeSignals_startupNetworkErrorAction(JNIEnv*, jobject) { return 0; }
 #endif
 
 extern "C" int32_t security_stub_version() { return 1; }
