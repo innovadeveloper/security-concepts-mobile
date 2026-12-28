@@ -48,3 +48,31 @@ Integridad final con la v4: `MATCH` (38 ms).
 **Pendiente:** alteración y restauración en ARMv7 (el V510B no tiene root; requiere otro equipo o Frida Gadget en APK de laboratorio), Android 10, más equipos ARMv7, DNS sin IP explícita en el test TLS, y verificación de entrega de Play/bundletool para ARMv7.
 
 Los scripts de verificación de entrega de AAB y perfiles todavía requieren adaptación y ensayos ARMv7. El cotejo estático de un digest dentro del verificador no demuestra que todas las referencias se hayan incorporado correctamente ni sustituye la ejecución.
+
+## Sesión Samsung A05 con root (28 de diciembre de 2026)
+
+**Equipo:** Samsung SM-A055M, Android 15 / API 35, build `user`, `verifiedbootstate=green`, `abilist=arm64-v8a,armeabi-v7a,armeabi`. Magisk 28.1 (DenyList no aplicada), módulos Zygisk Next, HMA, PlayIntegrityFix, TrickyStore y trust-user-certs. frida-server 17.31.1 y `hluda-server` 16.1.11 (Frida parchado) presentes, detenidos al inicio y al final. APK `build-003`.
+
+**VPN:** con WireGuard activo (`tun0`, propietario `com.wireguard.android`), la app no alcanzaba `443` del endpoint y el gate cerró la app por `NETWORK_ERROR` (5,3 s, tiempo de conexión). Se detuvo WireGuard para el resto de pruebas; queda detenido.
+
+**Alteración y restauración** con `tools/lab/adjoe_integrity_device_tamper.py` (bytes de código escritos como root por `/proc/<pid>/mem`; la GOT por `mprotect` de su página RELRO). Un primer intento con `mprotect` sobre páginas de código dejó la página en `rw-` porque SELinux (execmod) impide volver a `r-x` una página modificada; se reinició la app y se cambió el método.
+
+| ABI | Alteración | F06 | F07 | F08 | Tras restaurar |
+|---|---|---|---|---|---|
+| ARMv7 | Byte de `security_check_tracer_pid` | MISMATCH | MISMATCH | MATCH | 3 × MATCH, página `r-x` |
+| ARMv7 | Byte de relleno de `e_ident` (fuera de F06) | MATCH | MISMATCH | MATCH | 3 × MATCH, página `r-x` |
+| ARMv7 | Slot GOT `clock_gettime` → `open` | MATCH | MATCH | MISMATCH | 3 × MATCH, página `r--` |
+| ARM64 | Las mismas tres | igual que ARMv7 | | | 3 × MATCH |
+
+Las alteraciones ARM64 se hicieron mediante hluda: aunque evade los marcadores, F06–F08 detectaron el efecto. El código restaurado volvió a ejecutarse (`TRACER_PID`) sin fallos.
+
+| Señal | Escenario | Resultado |
+|---|---|---|
+| `ROOT_SU_PATH` | Magisk sin DenyList | `DETECTED`, 1 de 4 rutas (`/system/bin/su` → `magisk`) |
+| `ROOT_SU_PATH` | DenyList aplicada a la app (temporal, revertida) | `CLEAR`: Magisk oculta `su` y sus montajes |
+| `FRIDA_MODULE_MARKERS` | frida-server 17.31.1 conectado / desconectado | `DETECTED` (1 ruta) / `CLEAR` |
+| `FRIDA_MODULE_MARKERS` | hluda 16.1.11 conectado | `CLEAR`: evadido. Rastros observados: regiones anónimas `rwxp`/`r-xp`, `memfd:jit-cache` privado ejecutable y cinco hilos con nombres aleatorios |
+| `TRACER_PID` | Trazador `ptrace` real (`tools/lab/ptrace_tracer.c`) / tras desconectar | `DETECTED/TRACER_PRESENT` / `CLEAR`; Frida no deja trazador |
+| `ANDROID_DEBUG_BUILD`, `EMULATOR_BUILD_MARKERS` | Equipo físico | `CLEAR` |
+
+**Pendientes:** señales que cubran Frida parchado (mapeos anónimos ejecutables, hilos, `memfd`), ocultamiento de root más allá de rutas `su`, inyección temprana (spawn/Zygisk), Android 10 y más equipos.
