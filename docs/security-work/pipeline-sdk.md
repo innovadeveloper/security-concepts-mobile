@@ -134,10 +134,11 @@ python3 tools/build/verify_adjoe_splits.py \
   packages/adjoe_protections/example/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk \
   packages/adjoe_protections/example/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
   --variant release --manifest tools/build/manifests/adjoe-integrity-reference-v1.json \
-  --reference-dir /ruta/build/references/generated/release
+  --reference-dir /ruta/build/references/generated/release \
+  --armv7-reference-dir /ruta/build/references-armv7/generated/release
 ```
 
-El comando verifica la pareja de bibliotecas ARM64 y falla si se incluye ARMv7, pues sus referencias no están implementadas. `--allow-unavailable-armv7` permite continuar para registrar el resultado parcial: ARMv7 se reporta expresamente como no disponible. El script requiere que cada ABI tenga sus dos bibliotecas en un mismo APK y rechaza duplicados. No verifica que los APK pertenezcan a la misma app o versión, la firma ni que conformen un conjunto de instalación completo. Se probaron estos APK por ABI del ejemplo; aún falta generar y validar los splits de un AAB mediante bundletool y comprobar su identidad y cobertura completa.
+Con `--armv7-reference-dir`, el comando también coteja las referencias experimentales ARMv7 con el ELF y comprueba que el verificador contenga su digest. También acepta un APK que solo contenga ARMv7 cuando se proporciona esa opción. Sin referencias ARMv7, falla si encuentra esa ABI salvo que se indique expresamente `--allow-unavailable-armv7`. El script exige ambas bibliotecas de cada ABI en un mismo APK y rechaza duplicados. No comprueba identidad, firma ni integridad del conjunto instalado; el digest no demuestra que todas las referencias estén compiladas. La prueba reciente usó el APK release universal y un ZIP de laboratorio con sus bibliotecas ARMv7, no splits generados por bundletool.
 
 ### Conjuntos `.apks` derivados de AAB
 
