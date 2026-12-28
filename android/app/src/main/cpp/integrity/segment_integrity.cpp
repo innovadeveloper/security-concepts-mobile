@@ -44,7 +44,7 @@ int find_segments(struct dl_phdr_info* info, size_t, void* opaque) {
     auto* result = static_cast<Search*>(opaque);
     if (!info->dlpi_name) return 0;
     const char* name = std::strrchr(info->dlpi_name, '/');
-    if (!name || std::strcmp(name + 1, "libtarget.so") != 0) return 0;
+    if (!name || std::strcmp(name + 1, kTargetModuleName) != 0) return 0;
     if (++result->modules != 1) { result->invalid = true; return 0; }
     for (size_t i = 0; i < info->dlpi_phnum; ++i) {
         const auto& segment = info->dlpi_phdr[i];

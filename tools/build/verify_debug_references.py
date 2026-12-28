@@ -7,13 +7,15 @@ import subprocess
 import sys
 import tempfile
 
+from reference_manifest import DEFAULT_MANIFEST, load_manifest
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 SCRIPTS = pathlib.Path(__file__).resolve().parent
 DEFAULT_REFERENCES = ROOT / 'android/app/src/main/cpp/integrity/generated'
 REFERENCES = ('f06', 'f07', 'f08')
 
 
-def verify(apk, reference_dir, variant='debug'):
+def verify(apk, reference_dir, variant='debug', manifest=DEFAULT_MANIFEST):
     if not apk.is_file():
         print(f'ERROR: no existe el APK: {apk}', file=sys.stderr)
         return False
@@ -24,7 +26,8 @@ def verify(apk, reference_dir, variant='debug'):
             current = reference_dir / generated.name
             process = subprocess.run(
                 [sys.executable, str(SCRIPTS / f'generate_{name}_reference.py'),
-                 str(apk), '--output', str(generated), '--variant', variant],
+                 str(apk), '--output', str(generated), '--variant', variant,
+                 '--manifest', str(manifest)],
                 capture_output=True, text=True,
             )
             if process.returncode != 0:
@@ -50,11 +53,13 @@ def main():
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
     parser.add_argument('--reference-dir', type=pathlib.Path)
+    parser.add_argument('--manifest', type=pathlib.Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
+    load_manifest(args.manifest)
     reference_dir = args.reference_dir or (
         DEFAULT_REFERENCES / 'release' if args.variant == 'release' else DEFAULT_REFERENCES
     )
-    return 0 if verify(args.apk, reference_dir, args.variant) else 1
+    return 0 if verify(args.apk, reference_dir, args.variant, args.manifest) else 1
 
 
 if __name__ == '__main__':

@@ -1,5 +1,7 @@
 // Generated from packaged release arm64 ELF; do not edit.
 #pragma once
+constexpr char kTargetModuleName[] = "libtarget.so";
+constexpr char kReferenceProvider[] = "libc.so";
 struct ReferenceSlot { const char* name; unsigned long vaddr; };
 constexpr ReferenceSlot kReferenceSlots[] = {
     {"__cxa_atexit", 0x4858UL},

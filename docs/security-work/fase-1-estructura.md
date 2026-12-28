@@ -25,6 +25,16 @@ Implementar primero el módulo y modelos; añadir luego el puente nativo, plugin
 
 La fase 1 no ejecuta señales de root ni modifica la política de pagos. La portabilidad a Android nativo se valida con su propio consumidor; el plugin Flutter no es necesario en esa app. Las referencias y su comprobación en CI corresponden a la fase 3.
 
+## Avance de empaquetado
+
+La app de ejemplo Flutter compiló en release y el APK contiene `libadjoe_protection.so` y `libadjoe_integrity.so` tanto en `arm64-v8a` como en `armeabi-v7a`. Son stubs: la presencia de los archivos no demuestra que las verificaciones estén implementadas ni que ejecuten en ARMv7. El APK de ejemplo usa la configuración de firma debug de la plantilla, por lo que no es un artefacto de producción.
+
+La fachada `SecuritySdk` y los stubs nativos están en `packages/adjoe_security_android`, que genera un AAR release sin imports de Flutter. El adaptador Flutter depende del artefacto Maven `io.adjoe.protections:security-android:0.1.0`; el ejemplo utiliza un repositorio local de desarrollo y su prueba de integración pasó en ARM64. Ya no comparte fuentes mediante enlaces simbólicos. Falta definir el repositorio de distribución, la publicación versionada y la configuración de los consumidores fuera de este repositorio.
+
+Actualización: el [consumidor nativo de ejemplo](../../packages/adjoe_security_android/native-example/README.md) compiló usando el AAR release, se instaló en Android 13 emulado ARM64 y mostró la identidad del paquete tras inicializar. `PACKAGE_IDENTITY` devolvió `UNAVAILABLE` porque no se configuró identidad esperada. Este resultado valida ese flujo, no verifica las bibliotecas nativas stub ni la ejecución en ARMv7.
+
+El consumidor nativo se actualizó después para resolver `io.adjoe.protections:security-android:0.1.0` desde el mismo repositorio Maven local de desarrollo que Flutter. Compiló en debug y, en el emulador Android 13 ARM64, mostró `PACKAGE_IDENTITY: UNAVAILABLE` con la identidad observada al no tener referencia configurada. Los metadatos POM declaran la dependencia Kotlin y el AAR contiene ambas bibliotecas stub para ambas ABI. El ejemplo Flutter compiló release consumiendo Maven local después de `flutter clean`; no se ejecutó ese APK release.
+
 ## Pendiente para fijar el build
 
 - Verificar el SDK en Android 10 (API 29) y en las demás versiones de la matriz; el mínimo aprobado es API 29.

@@ -1,0 +1,18 @@
+name: adjoe_protections_example
+description: Example for the security SDK prototype.
+publish_to: none
+version: 0.1.0+1
+environment:
+  sdk: ^3.13.7
+dependencies:
+  flutter:
+    sdk: flutter
+  adjoe_protections:
+    path: ..
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true

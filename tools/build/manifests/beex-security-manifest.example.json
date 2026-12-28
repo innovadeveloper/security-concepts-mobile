@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "domains": [
+    {
+      "alias": "PAYMENTS_API",
+      "host": "beex-mobile-security.abexa.pe",
+      "caCertificates": ["certs/beex-mobile-security-ca.crt"],
+      "pins": [
+        "sha256/TkYTqEOabdZvHC7kvVHvHLoQ77TTLNzWUb7BWF2vulk=",
+        "sha256/AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+      ]
+    }
+  ],
+  "update": {
+    "endpointAlias": "PAYMENTS_API",
+    "path": "/security/pins",
+    "signingPublicKey": "keys/update-ed25519-public.pem"
+  }
+}

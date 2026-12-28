@@ -30,7 +30,7 @@ int find_target_path(struct dl_phdr_info* info, size_t, void* opaque) {
     const char* path = info->dlpi_name;
     if (!path) return 0;
     const char* name = std::strrchr(path, '/');
-    if (!name || std::strcmp(name + 1, "libtarget.so") != 0) return 0;
+    if (!name || std::strcmp(name + 1, kTargetModuleName) != 0) return 0;
     ++search->matches;
     const size_t length = std::strlen(path);
     if (length < search->capacity) {
@@ -45,7 +45,7 @@ int find_target(struct dl_phdr_info* info, size_t, void* opaque) {
     const char* name = info->dlpi_name;
     if (!name) return 0;
     const char* basename = std::strrchr(name, '/');
-    if (!basename || std::strcmp(basename + 1, "libtarget.so") != 0) return 0;
+    if (!basename || std::strcmp(basename + 1, kTargetModuleName) != 0) return 0;
     if (info->dlpi_addr > UINTPTR_MAX - kReferenceVaddr) return 0;
     const uintptr_t address = info->dlpi_addr + kReferenceVaddr;
     if (kReferenceSize > UINTPTR_MAX - address) return 0;

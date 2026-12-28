@@ -7,8 +7,7 @@ import struct
 import zipfile
 
 from generate_f06_reference import generate as validate_f06
-
-EXPECTED = {'__cxa_finalize', '__cxa_atexit', '__register_atfork'}
+from reference_manifest import DEFAULT_MANIFEST, load_manifest
 
 
 def main():
@@ -16,10 +15,14 @@ def main():
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
     parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
+    parser.add_argument('--manifest', type=pathlib.Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
-    validate_f06(args.apk)
+    config = load_manifest(args.manifest)
+    validate_f06(args.apk, args.manifest)
+    target = config['target']
+    expected = set(config['got']['symbols'])
     with zipfile.ZipFile(args.apk) as archive:
-        elf = archive.read('lib/arm64-v8a/libtarget.so')
+        elf = archive.read(f"lib/{target['abi']}/{target['library']}")
     phoff, shoff = struct.unpack_from('<QQ', elf, 32)
     phentsize, phnum, shentsize, shnum = struct.unpack_from('<HHHH', elf, 54)
     sections = [struct.unpack_from('<IIQQQQIIQQ', elf, shoff + i * shentsize)
@@ -39,7 +42,7 @@ def main():
         strings = elf[string_section[4]:string_section[4] + string_section[5]]
         for pos in range(section[4], section[4] + section[5], 24):
             address, info, addend = struct.unpack_from('<QQq', elf, pos)
-            if info & 0xffffffff != 1026:
+            if info & 0xffffffff != config['got']['relocationType']:
                 continue
             index = info >> 32
             if (index + 1) * 24 > symbols[5]:
@@ -49,19 +52,21 @@ def main():
             if end < 0:
                 raise ValueError('Invalid symbol name')
             name = strings[name_offset:end].decode('ascii')
-            if name not in EXPECTED or addend != 0 or address % 8:
+            if name not in expected or (config['got']['requireZeroAddend'] and addend != 0) or address % 8:
                 raise ValueError(f'Unexpected PLT relocation: {name}')
             if not any(p[0] == 1 and p[1] & 4 and p[3] <= address and
                        address + 8 <= p[3] + p[6] for p in loads):
                 raise ValueError('Reference slot is outside a readable PT_LOAD')
             found.append((name, address))
-    if {name for name, _ in found} != EXPECTED or len(found) != len(EXPECTED):
-        raise ValueError('Expected exactly the three known PLT references')
+    if {name for name, _ in found} != expected or len(found) != len(expected):
+        raise ValueError('Expected exactly the configured PLT references')
     found.sort()
     artifact = hashlib.sha256(elf).hexdigest()
     entries = '\n'.join(f'    {{"{name}", 0x{addr:x}UL}},' for name, addr in found)
     args.output.write_text(
         f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
+        f'constexpr char kTargetModuleName[] = "{target["library"]}";\n'
+        f'constexpr char kReferenceProvider[] = "{config["got"]["provider"]}";\n'
         'struct ReferenceSlot { const char* name; unsigned long vaddr; };\n'
         'constexpr ReferenceSlot kReferenceSlots[] = {\n' + entries + '\n};\n'
         f'constexpr char kReferenceElfSha256[] = "{artifact}";\n')

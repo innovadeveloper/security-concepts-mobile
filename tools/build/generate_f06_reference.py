@@ -5,11 +5,15 @@ import hashlib
 import pathlib
 import struct
 import zipfile
+from reference_manifest import DEFAULT_MANIFEST, load_manifest
 
 
-def generate(apk):
+def generate(apk, manifest=DEFAULT_MANIFEST):
+    config = load_manifest(manifest)
+    target = config['target']
+    archive_path = f"lib/{target['abi']}/{target['library']}"
     with zipfile.ZipFile(apk) as archive:
-        elf = archive.read('lib/arm64-v8a/libtarget.so')
+        elf = archive.read(archive_path)
     if elf[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', elf, 18)[0] != 183:
         raise ValueError('Expected a little-endian AArch64 ELF64')
     phoff, shoff = struct.unpack_from('<QQ', elf, 32)
@@ -21,6 +25,7 @@ def generate(apk):
     if any(s[1] in (19, 0x60000001, 0x60000002) for s in sections):
         raise ValueError('Packed/RELR relocations require separate validation')
     entries = []
+    symbol_name = config['function']['symbol'].encode('ascii')
     for s in sections:
         if s[1] != 11:
             continue
@@ -31,14 +36,14 @@ def generate(apk):
         for pos in range(off, off + size, stride):
             name, info, _, shndx, value, length = struct.unpack_from('<IBBHQQ', elf, pos)
             end = strings.find(b'\0', name)
-            if end >= 0 and strings[name:end] == b'calculate_value' and shndx:
+            if end >= 0 and strings[name:end] == symbol_name and shndx:
                 if info & 15 != 2:
                     raise ValueError('Symbol is not a function')
                 entries.append((value, length))
     if len(entries) != 1:
         raise ValueError('Expected exactly one defined calculate_value')
     value, length = entries[0]
-    if not length or length > 4096 or value % 4 or length % 4:
+    if not length or length > config['function']['maxSizeBytes'] or value % 4 or length % 4:
         raise ValueError('Invalid AArch64 function range')
     for s in sections:
         if s[1] not in (4, 9):
@@ -67,11 +72,14 @@ def main():
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
     parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
+    parser.add_argument('--manifest', type=pathlib.Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
-    address, size, offset, digest, artifact = generate(args.apk)
+    config = load_manifest(args.manifest)
+    address, size, offset, digest, artifact = generate(args.apk, args.manifest)
     byte_list = ', '.join(f'0x{byte:02x}' for byte in digest)
     args.output.write_text(
         f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
+        f'constexpr char kTargetModuleName[] = "{config["target"]["library"]}";\n'
         f'constexpr unsigned long kReferenceVaddr = 0x{address:x}UL;\n'
         f'constexpr unsigned long kReferenceSize = {size}UL;\n'
         f'constexpr unsigned char kReferenceDigest[32] = {{{byte_list}}};\n'

@@ -23,7 +23,7 @@ int find_slots(struct dl_phdr_info* info, size_t, void* context) {
     auto* result = static_cast<Search*>(context);
     if (!info->dlpi_name) return 0;
     const char* name = std::strrchr(info->dlpi_name, '/');
-    if (!name || std::strcmp(name + 1, "libtarget.so") != 0) return 0;
+    if (!name || std::strcmp(name + 1, kTargetModuleName) != 0) return 0;
     if (++result->modules != 1) { result->invalid = true; return 0; }
     for (size_t i = 0; i < kCount; ++i) {
         const auto offset = kReferenceSlots[i].vaddr;
@@ -49,7 +49,7 @@ bool is_libc_address(const void* address) {
     Dl_info info{};
     if (!address || !dladdr(address, &info) || !info.dli_fname) return false;
     const char* name = std::strrchr(info.dli_fname, '/');
-    return name && std::strcmp(name + 1, "libc.so") == 0;
+    return name && std::strcmp(name + 1, kReferenceProvider) == 0;
 }
 }
 
@@ -61,13 +61,13 @@ int32_t integrity_verify_references() {
     Search search;
     dl_iterate_phdr(find_slots, &search);
     if (search.invalid || search.modules != 1) return 2;
-    void* libc = dlopen("libc.so", RTLD_NOW);
-    if (!libc) return 2;
+    void* provider = dlopen(kReferenceProvider, RTLD_NOW);
+    if (!provider) return 2;
     int32_t result = 0;
     for (size_t i = 0; i < kCount; ++i) {
         if (!search.slots[i]) { result = 2; break; }
         dlerror();
-        void* expected = dlsym(libc, kReferenceSlots[i].name);
+        void* expected = dlsym(provider, kReferenceSlots[i].name);
         if (dlerror() || !is_libc_address(expected)) { result = 2; break; }
         uintptr_t observed = 0;
         struct iovec local = {&observed, sizeof(observed)};
@@ -76,7 +76,7 @@ int32_t integrity_verify_references() {
         if (copied != static_cast<ssize_t>(sizeof(observed))) { result = 2; break; }
         if (observed != reinterpret_cast<uintptr_t>(expected)) result = 1;
     }
-    dlclose(libc);
+    dlclose(provider);
     return result;
 #endif
 }

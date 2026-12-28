@@ -44,5 +44,9 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# Android Gradle Plugin external native build cache
+**/.cxx/
+**/build/reports/
+
 # Widget Preview related
 .widget_preview/

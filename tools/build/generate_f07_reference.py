@@ -7,6 +7,7 @@ import struct
 import zipfile
 
 from generate_f06_reference import generate as validate_f06
+from reference_manifest import DEFAULT_MANIFEST, load_manifest
 
 
 def main():
@@ -14,10 +15,13 @@ def main():
     parser.add_argument('apk', type=pathlib.Path)
     parser.add_argument('--output', type=pathlib.Path, required=True)
     parser.add_argument('--variant', choices=('debug', 'release'), default='debug')
+    parser.add_argument('--manifest', type=pathlib.Path, default=DEFAULT_MANIFEST)
     args = parser.parse_args()
-    validate_f06(args.apk)
+    config = load_manifest(args.manifest)
+    validate_f06(args.apk, args.manifest)
+    target = config['target']
     with zipfile.ZipFile(args.apk) as archive:
-        elf = archive.read('lib/arm64-v8a/libtarget.so')
+        elf = archive.read(f"lib/{target['abi']}/{target['library']}")
     phoff, shoff = struct.unpack_from('<QQ', elf, 32)
     phentsize, phnum, shentsize, shnum = struct.unpack_from('<HHHH', elf, 54)
     sections = [struct.unpack_from('<IIQQQQIIQQ', elf, shoff + i * shentsize)
@@ -38,7 +42,8 @@ def main():
             '<IIQQQQQQ', elf, phoff + i * phentsize)
         if typ != 1 or not flags & 1:
             continue
-        if flags & 7 != 5 or not filesz or filesz != memsz or filesz > 16 * 1024 * 1024:
+        if (flags & 7 != 5 or not filesz or filesz != memsz or
+                filesz > config['segments']['maxSizeBytes']):
             raise ValueError('Unsupported executable segment flags or size')
         if off + filesz > len(elf):
             raise ValueError('Executable segment exceeds ELF file')
@@ -47,8 +52,8 @@ def main():
         if any(vaddr < v + n and v < vaddr + filesz for v, _, n, _ in segments):
             raise ValueError('Overlapping executable segments')
         segments.append((vaddr, off, filesz, hashlib.sha256(elf[off:off+filesz]).digest()))
-    if not 1 <= len(segments) <= 8:
-        raise ValueError('Expected 1 to 8 executable segments')
+    if not 1 <= len(segments) <= config['segments']['maxCount']:
+        raise ValueError(f"Expected 1 to {config['segments']['maxCount']} executable segments")
     entries = []
     for vaddr, off, size, digest in segments:
         digest_text = ', '.join(f'0x{byte:02x}' for byte in digest)
@@ -57,6 +62,7 @@ def main():
     artifact = hashlib.sha256(elf).hexdigest()
     args.output.write_text(
         f'// Generated from packaged {args.variant} arm64 ELF; do not edit.\n#pragma once\n'
+        f'constexpr char kTargetModuleName[] = "{target["library"]}";\n'
         'struct SegmentReference { unsigned long vaddr; unsigned long offset; '
         'unsigned long size; unsigned char digest[32]; };\n'
         'constexpr SegmentReference kSegmentReferences[] = {\n' + '\n'.join(entries) + '\n};\n'
