@@ -52,7 +52,9 @@ def main():
             if end < 0:
                 raise ValueError('Invalid symbol name')
             name = strings[name_offset:end].decode('ascii')
-            if name not in expected or (config['got']['requireZeroAddend'] and addend != 0) or address % 8:
+            if name not in expected:
+                continue
+            if (config['got']['requireZeroAddend'] and addend != 0) or address % 8:
                 raise ValueError(f'Unexpected PLT relocation: {name}')
             if not any(p[0] == 1 and p[1] & 4 and p[3] <= address and
                        address + 8 <= p[3] + p[6] for p in loads):

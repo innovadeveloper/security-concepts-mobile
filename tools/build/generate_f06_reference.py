@@ -41,7 +41,7 @@ def generate(apk, manifest=DEFAULT_MANIFEST):
                     raise ValueError('Symbol is not a function')
                 entries.append((value, length))
     if len(entries) != 1:
-        raise ValueError('Expected exactly one defined calculate_value')
+        raise ValueError(f'Expected exactly one defined {config["function"]["symbol"]}')
     value, length = entries[0]
     if not length or length > config['function']['maxSizeBytes'] or value % 4 or length % 4:
         raise ValueError('Invalid AArch64 function range')

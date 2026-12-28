@@ -26,4 +26,22 @@ if(ADJOE_OPENSSL_DIR)
     target_link_options(adjoe_protection PRIVATE "-Wl,--exclude-libs,ALL")
     target_link_libraries(adjoe_protection PRIVATE adjoe_ssl adjoe_crypto dl)
 endif()
-add_library(adjoe_integrity SHARED integrity_stub.cpp)
+set(ADJOE_INTEGRITY_REFERENCE_DIR "" CACHE PATH "Directory with generated integrity reference headers")
+if(ADJOE_INTEGRITY_REFERENCE_DIR AND ANDROID_ABI STREQUAL "arm64-v8a")
+    foreach(reference IN ITEMS f06_reference.h f07_reference.h f08_reference.h)
+        if(NOT EXISTS "${ADJOE_INTEGRITY_REFERENCE_DIR}/generated/release/${reference}")
+            message(FATAL_ERROR "Missing generated integrity reference: ${reference}")
+        endif()
+    endforeach()
+    add_library(adjoe_integrity SHARED
+        integrity/integrity.cpp
+        integrity/target_integrity.cpp
+        integrity/segment_integrity.cpp
+        integrity/reference_integrity.cpp)
+    target_include_directories(adjoe_integrity PRIVATE "${ADJOE_INTEGRITY_REFERENCE_DIR}")
+    target_compile_definitions(adjoe_integrity PRIVATE INTEGRITY_REFERENCE_RELEASE=1)
+    target_compile_features(adjoe_integrity PRIVATE cxx_std_17)
+    target_link_libraries(adjoe_integrity PRIVATE dl)
+else()
+    add_library(adjoe_integrity SHARED integrity_stub.cpp)
+endif()

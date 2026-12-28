@@ -18,8 +18,10 @@ android {
             // Always pass both values: otherwise CMake can retain an earlier build's paths.
             val opensslDir = providers.gradleProperty("adjoeOpenSslDir").orNull ?: ""
             val caHeader = providers.gradleProperty("adjoeCaHeader").orNull ?: ""
+            val integrityReferenceDir = providers.gradleProperty("adjoeIntegrityReferenceDir").orNull ?: ""
             arguments += "-DADJOE_OPENSSL_DIR=$opensslDir"
             arguments += "-DADJOE_CA_HEADER=$caHeader"
+            arguments += "-DADJOE_INTEGRITY_REFERENCE_DIR=$integrityReferenceDir"
         } }
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }

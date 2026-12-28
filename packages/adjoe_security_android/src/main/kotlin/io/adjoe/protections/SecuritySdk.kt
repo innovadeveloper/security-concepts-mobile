@@ -372,7 +372,53 @@ class SecuritySdk(context: Context) {
         )
     }
 
-    @Synchronized fun verifyIntegrity(): Map<String, Any> = unavailable()
+    @Synchronized fun verifyIntegrity(): Map<String, Any> {
+        check(!closed) { "CLOSED" }; check(initialized) { "NOT_INITIALIZED" }
+        val started = android.os.SystemClock.elapsedRealtime()
+        val native = NativeSignals.integrityStatuses()
+            ?: return mapOf("schemaVersion" to 1, "status" to "UNAVAILABLE",
+                "reasonCode" to "INTEGRITY_LIBRARY_UNAVAILABLE", "checks" to emptyList<Any>(),
+                "durationMs" to (android.os.SystemClock.elapsedRealtime() - started))
+        if (native.size != 5 || native[0] != 1) {
+            return mapOf("schemaVersion" to 1, "status" to "UNAVAILABLE",
+                "reasonCode" to "INTEGRITY_REFERENCE_NOT_CONFIGURED", "checks" to emptyList<Any>(),
+                "durationMs" to (android.os.SystemClock.elapsedRealtime() - started))
+        }
+        val ids = listOf("FUNCTION_CODE", "EXECUTABLE_SEGMENTS", "GOT_REFERENCES")
+        val checks = ids.mapIndexed { index, checkId ->
+            val status = when (native[index + 1]) { 0 -> "MATCH"; 1 -> "MISMATCH"; else -> "ERROR" }
+            mapOf("checkId" to checkId, "status" to status,
+                "reasonCode" to if (checkId == "GOT_REFERENCES") when (native[4]) {
+                    0 -> "REFERENCE_MATCH"
+                    1 -> "TARGET_MODULE_UNAVAILABLE"
+                    2 -> "PROVIDER_LOAD_FAILED"
+                    3 -> "GOT_SLOT_MISSING"
+                    4 -> "SYMBOL_RESOLUTION_FAILED"
+                    5 -> "PROVIDER_MISMATCH"
+                    6 -> "GOT_SLOT_UNREADABLE"
+                    7 -> "GOT_TARGET_MISMATCH"
+                    50 -> "PROVIDER_MISMATCH_CLOCK_GETTIME"
+                    51 -> "PROVIDER_MISMATCH_OPEN"
+                    else -> "REFERENCE_OR_MEMORY_UNAVAILABLE"
+                } else when (status) {
+                    "MATCH" -> "REFERENCE_MATCH"
+                    "MISMATCH" -> "REFERENCE_DIFFERENT"
+                    else -> "REFERENCE_OR_MEMORY_UNAVAILABLE"
+                }, "source" to "libadjoe_integrity.so")
+        }
+        val overall = when {
+            checks.any { it["status"] == "ERROR" } -> "ERROR"
+            checks.any { it["status"] == "MISMATCH" } -> "MISMATCH"
+            else -> "MATCH"
+        }
+        return mapOf("schemaVersion" to 1, "status" to overall,
+            "reasonCode" to when (overall) {
+                "MATCH" -> "ALL_REFERENCES_MATCH"
+                "MISMATCH" -> "INTEGRITY_MISMATCH"
+                else -> "INTEGRITY_CHECK_ERROR"
+            }, "checks" to checks,
+            "durationMs" to (android.os.SystemClock.elapsedRealtime() - started))
+    }
 
     private fun unavailable(): Map<String, Any> {
         check(!closed) { "CLOSED" }

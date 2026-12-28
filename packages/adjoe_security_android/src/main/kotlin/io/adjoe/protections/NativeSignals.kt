@@ -9,6 +9,14 @@ internal object NativeSignals {
     } catch (_: SecurityException) {
         false
     }
+    private val integrityLoaded = try {
+        System.loadLibrary("adjoe_integrity")
+        true
+    } catch (_: LinkageError) {
+        false
+    } catch (_: SecurityException) {
+        false
+    }
 
     private external fun readTracerPid(): Int
     private external fun checkTls(host: String, port: Int, caPem: String, pins: Array<String>, connectIp: String?): Int
@@ -17,6 +25,7 @@ internal object NativeSignals {
     private external fun storeDownloadedUpdate(directory: String): Int
     private external fun loadStoredUpdate(directory: String): Int
     private external fun verifyStoredAlias(directory: String, alias: String): Int
+    private external fun integrityChecksNative(): IntArray
 
     fun verifyPolicyAlias(directory: String, alias: String): Int = if (!loaded) 6 else try { verifyStoredAlias(directory, alias) } catch (_: LinkageError) { 6 }
 
@@ -33,6 +42,12 @@ internal object NativeSignals {
 
     fun tracerStatus(): Int? = if (!loaded) null else try {
         readTracerPid()
+    } catch (_: LinkageError) {
+        null
+    }
+
+    fun integrityStatuses(): IntArray? = if (!integrityLoaded) null else try {
+        integrityChecksNative()
     } catch (_: LinkageError) {
         null
     }

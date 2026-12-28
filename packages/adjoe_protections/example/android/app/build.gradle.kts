@@ -4,6 +4,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Flutter registers the dev-only integration_test plugin unconditionally in the
+// generated registrant. Keep it on the release example's compile/runtime path so
+// the sample APK can be built for release reference checks as well.
+dependencies {
+    releaseImplementation(project(":integration_test"))
+}
+
 android {
     namespace = "com.example.adjoe_protections_example"
     compileSdk = flutter.compileSdkVersion
