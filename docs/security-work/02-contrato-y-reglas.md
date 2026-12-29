@@ -67,13 +67,17 @@ Los niveles describen la fuerza de la observación para la afirmación escrita; 
 | `ROOT_SU_PATH` | Artefacto `su` en una de 4 rutas consultadas. | Media si se observa; baja si no. | Permisos, rutas nuevas, software legítimo. | **Magisk DenyList → `CLEAR`.** | Correlacionar; ausencia no es limpieza. |
 | `ANDROID_DEBUG_BUILD` | `Build.TYPE` de depuración. | Media para el build; baja como ataque. | Emuladores y QA; no prueba root. | — | Contexto de QA. |
 | `TRACER_PID` | `TracerPid` ≠ 0 en `/proc/self/status`. | Media en ese instante. | Depuradores autorizados. | Frida inyecta y suelta `ptrace`: no deja trazador. | Señal temporal; correlacionar con integridad. |
-| `FRIDA_MODULE_MARKERS` | Rutas en `/proc/self/maps` con marcadores configurados. | Media-alta para la coincidencia. | Nombres reutilizados. | **Frida parchado (hluda) → `CLEAR`.** | Evidencia relevante; ausencia no es limpieza. |
+| `FRIDA_MODULE_MARKERS` | Rutas en `/proc/self/maps` con marcadores configurados. | Media-alta para la coincidencia. | Nombres reutilizados. | **Frida parchado (hluda) → `CLEAR`.** Spawn mode: `DETECTED` (7). | Evidencia relevante; ausencia no es limpieza. Complementar con las dos señales siguientes. |
+| `WRITABLE_EXEC_MAPPINGS` *(ruleVersion 1)* | Regiones `rwxp` anónimas (sin archivo) en `/proc/self/maps`. Proceso limpio tiene 0; inyectores crean al menos 3. | Alta para la anomalía W^X; media para atribuir herramienta. | JIT de ART no produce rwxp anónimo; confirmar en limpio por ABI. | **hluda attach: 3; frida-server attach: 3; spawn: 5. Limpio: 0.** | Correlacionar con `PRIVATE_EXEC_MEMFD`; no bloquear sola. |
+| `PRIVATE_EXEC_MEMFD` *(ruleVersion 1)* | Mapeos `/memfd:*` privados (`p`) y ejecutables, excluyendo `jit-cache`. ART usa `/memfd:jit-cache` compartido (`r-xs`); Frida usa privado con nombre aleatorio. | Alta para la anomalía; media para herramienta. | Librerías futuras podrían usar memfd legítimamente; medir en limpio. | **hluda attach: 3 (`/memfd:hwkmt-gzytn-32.so`); frida-server: 3; spawn: 7. Limpio: 0.** | Correlacionar con `WRITABLE_EXEC_MAPPINGS`. |
 | `EMULATOR_BUILD_MARKERS` | Propiedades `Build` de emulador. | Media para clasificar; baja para fraude. | Entornos virtuales legítimos, propiedades falsificadas. | — | Política por canal; no bloquear pagos sola. |
 | `ACTIVE_NETWORK_VPN` | Red predeterminada con transporte VPN. | Alta para el transporte. | VPN legítima, split tunneling. | — | Contexto; nunca equivale a MITM. |
 | `ACTIVE_NETWORK_PROXY` | Proxy HTTP en la red predeterminada. | Alta para la configuración. | Proxy institucional; transparente no visible. | — | Contexto de red. |
 | `DEFAULT_HTTP_PROXY` | Proxy HTTP predeterminado expuesto a la app. | Alta para la configuración. | Correlaciona con el anterior: no sumar como independiente. | — | Contexto de red. |
 
 Las verificaciones F06–F08 detectaron alteraciones hechas a través de Frida parchado, aunque la señal de marcadores no lo viera: tratarlas como señales complementarias.
+
+`WRITABLE_EXEC_MAPPINGS` y `PRIVATE_EXEC_MEMFD` cubren el caso hluda (E1) y spawn mode (E4): ninguna de las dos depende del nombre del agente, por lo que el renombrado de hluda no las evade. DenyList de Magisk no afecta estas señales (Frida aún inyecta sus regiones). La falsificación de resultados (E5) es posible a nivel de cliente; el backend debe tratar todos los resultados como no confiables y usar desafío propio (SW-501).
 
 ### Reglas del evaluador del backend
 

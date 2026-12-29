@@ -20,12 +20,12 @@
 ## Fase 2 — Señales de entorno ([02](02-contrato-y-reglas.md), [07](07-evidencias.md))
 
 - [~] **SW-201** `PACKAGE_IDENTITY`. *Falta:* rotación de firma y variantes.
-- [~] **SW-202** `ROOT_SU_PATH`. Detección real con Magisk (A05); **evadida con DenyList**. *Siguiente:* [08 E2](08-siguiente-sesion-evasiones.md).
-- [~] **SW-203** `TRACER_PID` (detección real con `ptrace`) y `FRIDA_MODULE_MARKERS` (detecta frida-server; **evadida por hluda**). *Siguiente:* [08 E1, E3, E4](08-siguiente-sesion-evasiones.md).
+- [~] **SW-202** `ROOT_SU_PATH`. Detección real con Magisk (A05); **evadida con DenyList** (confirmado 29/12: 0/4 paths con DenyList activa). Gap documentado en [07](07-evidencias.md). Ver SW-208.
+- [~] **SW-203** `TRACER_PID` (detección real con `ptrace`) y `FRIDA_MODULE_MARKERS` (detecta frida-server; **evadida por hluda**). E3 documentado (Frida no deja trazador ptrace, esperado). E4 cubierto por SW-207.
 - [~] **SW-204** VPN y proxy como contexto. Probado en AVD. *Falta:* proxy por red, split tunneling, equipos físicos con VPN.
 - [~] **SW-205** `EMULATOR_BUILD_MARKERS`. AVD `DETECTED`; tres equipos físicos `CLEAR`. *Falta:* otros entornos virtuales y configuración QA.
 - [~] **SW-206** Catálogo de reglas v1 ([02](02-contrato-y-reglas.md)). *Falta:* integrarlo al backend y medir falsos positivos.
-- [ ] **SW-207** Señal de mapeos ejecutables anónimos / `memfd` privado ejecutable contra Frida parchado ([08 E1](08-siguiente-sesion-evasiones.md)).
+- [x] **SW-207** `WRITABLE_EXEC_MAPPINGS` + `PRIVATE_EXEC_MEMFD` implementados en `build-004` (29/12). Detectan hluda, frida-server 17 y spawn mode. 0 falsos positivos en limpio (A05 ARM64). 11 tests unitarios pasan. Catálogo actualizado en [02](02-contrato-y-reglas.md). Evidencias en [07](07-evidencias.md).
 - [ ] **SW-208** Indicadores de root que sobrevivan a DenyList, o atestación de servidor (Play Integrity / key attestation) para una versión posterior ([08 E2](08-siguiente-sesion-evasiones.md)).
 
 ## Fase 3 — Integridad, referencias y pinning ([03](03-pinning-y-politica-remota.md), [04](04-integridad.md))
@@ -40,7 +40,7 @@
 - [~] **SW-308** Política remota firmada Ed25519: almacenamiento atómico, anti-retroceso, **comprobación de pins antes de guardar** y gate de arranque con `startupGate.onNetworkError`. Matriz completa en AVD y V510B. *Falta:* rotación real de certificado y distribución operativa de claves.
 - [~] **SW-309** CA por dominio compiladas desde el manifiesto. *Falta:* CI por variante, rotación de CA, protección del ELF por el verificador.
 - [ ] **SW-310** Recuperación cuando la política guardada vence (hoy bloquea actualizaciones).
-- [ ] **SW-311** Evidencia de falsificación local de resultados ([08 E5](08-siguiente-sesion-evasiones.md)) para dimensionar el desafío del backend.
+- [x] **SW-311** E5 demostrado (29/12): hook Frida sobre `integrity_compare_sha256` fuerza `MATCH` completo en la UI mientras `EXECUTABLE_SEGMENTS` debería ser `MISMATCH`. Confirma que resultados locales no son attestation. Ver [07 §Evasiones](07-evidencias.md). Próximo paso: SW-501 (desafío de sesión en backend).
 
 ## Fase 4 — Ciclo de vida
 

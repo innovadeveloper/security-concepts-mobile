@@ -82,7 +82,8 @@ class SecuritySdk(context: Context) {
                 "durationMs" to (android.os.SystemClock.elapsedRealtime() - started)
             )
         }
-        return mapOf("schemaVersion" to 1, "checks" to listOf(identity, checkSuArtifacts(), checkBuildType(), checkTracerPid(), checkModuleMarkers(), checkEmulator()) + checkNetworkContext())
+        val mapsSignals = readMapsSignals()
+        return mapOf("schemaVersion" to 1, "checks" to listOf(identity, checkSuArtifacts(), checkBuildType(), checkTracerPid(), checkModuleMarkers(mapsSignals), checkWritableExecMappings(mapsSignals), checkPrivateExecMemfd(mapsSignals), checkEmulator()) + checkNetworkContext())
     }
 
     private fun checkEmulator(): Map<String, Any> {
@@ -130,20 +131,31 @@ class SecuritySdk(context: Context) {
         }
     }
 
-    private fun checkModuleMarkers(): Map<String, Any> {
+    private data class MapsResult(val counters: MapsCounters?, val errorReason: String?, val durationMs: Long)
+
+    private fun readMapsSignals(): MapsResult {
         val started = android.os.SystemClock.elapsedRealtime()
-        var count: Int? = null
-        val reason = try {
-            count = java.io.File("/proc/self/maps").bufferedReader().use { countModuleMarkers(it) }
-            if (count!! > 0) "MARKER_OBSERVED" else "NOT_OBSERVED"
+        return try {
+            val counters = java.io.File("/proc/self/maps").bufferedReader().use { countMapsSignals(it) }
+            MapsResult(counters, null, android.os.SystemClock.elapsedRealtime() - started)
         } catch (e: MapsFormatException) {
-            "INVALID_FORMAT"
+            MapsResult(null, "INVALID_FORMAT", android.os.SystemClock.elapsedRealtime() - started)
         } catch (e: MapsLimitException) {
-            "READ_LIMIT_EXCEEDED"
+            MapsResult(null, "READ_LIMIT_EXCEEDED", android.os.SystemClock.elapsedRealtime() - started)
         } catch (e: java.io.IOException) {
-            "READ_FAILED"
+            MapsResult(null, "READ_FAILED", android.os.SystemClock.elapsedRealtime() - started)
         } catch (e: SecurityException) {
-            "PERMISSION_DENIED"
+            MapsResult(null, "PERMISSION_DENIED", android.os.SystemClock.elapsedRealtime() - started)
+        }
+    }
+
+    private fun checkModuleMarkers(maps: MapsResult): Map<String, Any> {
+        val count = maps.counters?.moduleMarkers
+        val reason = when {
+            maps.errorReason == "PERMISSION_DENIED" -> "PERMISSION_DENIED"
+            maps.errorReason != null -> maps.errorReason
+            count!! > 0 -> "MARKER_OBSERVED"
+            else -> "NOT_OBSERVED"
         }
         val status = when (reason) {
             "MARKER_OBSERVED" -> "DETECTED"
@@ -154,8 +166,50 @@ class SecuritySdk(context: Context) {
         return mapOf("checkId" to "FRIDA_MODULE_MARKERS", "status" to status,
             "reasonCode" to reason, "observability" to if (count == null) "UNAVAILABLE" else "COMPLETE",
             "source" to "/proc/self/maps", "ruleVersion" to 1,
-            "durationMs" to (android.os.SystemClock.elapsedRealtime() - started),
+            "durationMs" to maps.durationMs,
             "observation" to mapOf("matchingPaths" to (count ?: 0)))
+    }
+
+    private fun checkWritableExecMappings(maps: MapsResult): Map<String, Any> {
+        val count = maps.counters?.writableExecMappings
+        val reason = when {
+            maps.errorReason == "PERMISSION_DENIED" -> "PERMISSION_DENIED"
+            maps.errorReason != null -> maps.errorReason
+            count!! > 0 -> "WRITABLE_EXEC_OBSERVED"
+            else -> "NOT_OBSERVED"
+        }
+        val status = when (reason) {
+            "WRITABLE_EXEC_OBSERVED" -> "DETECTED"
+            "NOT_OBSERVED" -> "CLEAR"
+            "PERMISSION_DENIED" -> "UNAVAILABLE"
+            else -> "ERROR"
+        }
+        return mapOf("checkId" to "WRITABLE_EXEC_MAPPINGS", "status" to status,
+            "reasonCode" to reason, "observability" to if (count == null) "UNAVAILABLE" else "COMPLETE",
+            "source" to "/proc/self/maps", "ruleVersion" to 1,
+            "durationMs" to maps.durationMs,
+            "observation" to mapOf("anonWritableExecRegions" to (count ?: 0)))
+    }
+
+    private fun checkPrivateExecMemfd(maps: MapsResult): Map<String, Any> {
+        val count = maps.counters?.privateExecMemfd
+        val reason = when {
+            maps.errorReason == "PERMISSION_DENIED" -> "PERMISSION_DENIED"
+            maps.errorReason != null -> maps.errorReason
+            count!! > 0 -> "PRIVATE_EXEC_MEMFD_OBSERVED"
+            else -> "NOT_OBSERVED"
+        }
+        val status = when (reason) {
+            "PRIVATE_EXEC_MEMFD_OBSERVED" -> "DETECTED"
+            "NOT_OBSERVED" -> "CLEAR"
+            "PERMISSION_DENIED" -> "UNAVAILABLE"
+            else -> "ERROR"
+        }
+        return mapOf("checkId" to "PRIVATE_EXEC_MEMFD", "status" to status,
+            "reasonCode" to reason, "observability" to if (count == null) "UNAVAILABLE" else "COMPLETE",
+            "source" to "/proc/self/maps", "ruleVersion" to 1,
+            "durationMs" to maps.durationMs,
+            "observation" to mapOf("privateExecMemfdRegions" to (count ?: 0)))
     }
 
     private fun checkTracerPid(): Map<String, Any> {
