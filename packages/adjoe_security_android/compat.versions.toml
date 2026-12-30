@@ -1,0 +1,20 @@
+# Compatibility baseline of the published AAR. One AAR serves every consumer at or
+# above these levels, so use the LOWEST values among your target apps.
+# Another file can be selected with -PadjoeCompat=/path/file.toml or, in
+# build_adjoe_example.py, --compat. The format is a Gradle version catalog.
+[versions]
+# Lowest Android API of any consumer app. OpenSSL must be built for this API or lower.
+# Below 24 is not supported by the SDK sources.
+minSdk = "24"
+# Lowest compileSdk accepted in consumer apps (written to aar-metadata.properties).
+consumerMinCompileSdk = "31"
+# SDK used to compile this library. It does not restrict consumers.
+compileSdk = "36"
+# Class file level: "1.8" also works for consumers that build with JDK 8 or 11.
+jvmTarget = "1.8"
+# Kotlin language level used by the compiler (1.8 is the lowest that AGP 9.1's Kotlin accepts).
+kotlinLanguage = "1.8"
+# Metadata version read by Kotlin consumers: they need this version minus one, or newer.
+kotlinMetadata = "1.6.0"
+# kotlin-stdlib requested from consumers (Gradle picks the highest one in the app).
+kotlinStdlib = "1.6.21"

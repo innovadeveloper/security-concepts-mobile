@@ -14,7 +14,7 @@ SDK Android reutilizable con biblioteca de señales `libadjoe_protection.so`, ve
 | Piloto | BeexAPP Flutter + BeexPaymentWebApi (Java/Spring Boot, mantenida por el propietario). MposApp es externa y no integra el SDK. | Variante de producción, transporte MQTT/TLS. |
 | Distribución | Google Play; flavor conocido `desarrollo_oficina`. | Flavor/variante de producción. |
 | Nombre | `adjoe` interno; namespace Kotlin `io.adjoe.protections` (elegido por el usuario). Se parece a un tercero: no garantiza ausencia de colisiones. | Revisión de colisiones antes de distribuir fuera. |
-| Android mínimo | Android 10 / API 29 aprobado. | **Nunca probado en Android 10.** Política de versiones y matriz. |
+| Android mínimo | Android 7.0 / API 24, configurable en `compat.versions.toml` (antes API 29). | API 24 probado solo en emulador ARM64. **Nunca probado en Android 10.** Política de versiones y matriz. |
 | ABIs | `armeabi-v7a` y `arm64-v8a`. | Ver evidencias por ABI en [07](07-evidencias.md). |
 | iOS | Fuera de alcance; un iPhone requiere SDK propio. | Confirmar si se desea. |
 | Backend de ubicación | Ya tiene usuarios maliciosos: priorizar autenticación/autorización en servidor además de TLS. | Diseño backend (fase 5). |

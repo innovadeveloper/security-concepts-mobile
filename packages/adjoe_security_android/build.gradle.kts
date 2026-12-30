@@ -6,11 +6,18 @@ plugins {
 group = "io.adjoe.protections"
 version = "0.1.0"
 
+// Levels offered to consumer apps; see compat.versions.toml.
+val compatMinSdk = compat.versions.minSdk.get().toInt()
+require(compatMinSdk >= 24) { "minSdk below 24 is not supported by the SDK sources" }
+val compatJvmTarget = compat.versions.jvmTarget.get()
+val compatKotlin = org.jetbrains.kotlin.gradle.dsl.KotlinVersion.fromVersion(compat.versions.kotlinLanguage.get())
+
 android {
     namespace = "io.adjoe.protections"
-    compileSdk = 36
+    compileSdk = compat.versions.compileSdk.get().toInt()
     defaultConfig {
-        minSdk = 29
+        minSdk = compatMinSdk
+        aarMetadata { minCompileSdk = compat.versions.consumerMinCompileSdk.get().toInt() }
         consumerProguardFiles("consumer-rules.pro")
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         externalNativeBuild { cmake {
@@ -28,13 +35,21 @@ android {
     }
     externalNativeBuild { cmake { path = file("src/main/cpp/CMakeLists.txt") } }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
+        sourceCompatibility = JavaVersion.toVersion(compatJvmTarget)
+        targetCompatibility = JavaVersion.toVersion(compatJvmTarget)
     }
     publishing { singleVariant("release") }
 }
 
-kotlin { compilerOptions { jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17 } }
+kotlin {
+    coreLibrariesVersion = compat.versions.kotlinStdlib.get()
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.fromTarget(compatJvmTarget)
+        languageVersion = compatKotlin
+        apiVersion = compatKotlin
+        freeCompilerArgs.add("-Xmetadata-version=${compat.versions.kotlinMetadata.get()}")
+    }
+}
 
 dependencies { testImplementation("junit:junit:4.13.2") }
 

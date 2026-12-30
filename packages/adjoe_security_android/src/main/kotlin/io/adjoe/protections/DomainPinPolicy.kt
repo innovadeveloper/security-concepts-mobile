@@ -6,7 +6,6 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
-import java.util.Base64
 import java.util.Locale
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
@@ -18,10 +17,7 @@ internal class DomainPinPolicy(hostname: String, pins: Collection<String>) {
     private val pins: Set<String> = pins.map { pin ->
         require(pin.startsWith("sha256/")) { "INVALID_PIN" }
         val encoded = pin.removePrefix("sha256/")
-        val bytes = try { Base64.getDecoder().decode(encoded) } catch (_: IllegalArgumentException) {
-            throw IllegalArgumentException("INVALID_PIN")
-        }
-        require(bytes.size == 32 && Base64.getEncoder().encodeToString(bytes) == encoded) { "INVALID_PIN" }
+        require(isCanonicalSha256Base64(encoded)) { "INVALID_PIN" }
         encoded
     }.toSet()
 
@@ -45,7 +41,7 @@ internal class DomainPinPolicy(hostname: String, pins: Collection<String>) {
                 delegate.checkServerTrusted(chain, authType)
                 val matches = chain.any { cert ->
                     val digest = MessageDigest.getInstance("SHA-256").digest(cert.publicKey.encoded)
-                    Base64.getEncoder().encodeToString(digest) in pins
+                    encodeBase64(digest) in pins
                 }
                 if (!matches) throw CertificateException("PIN_MISMATCH")
             }

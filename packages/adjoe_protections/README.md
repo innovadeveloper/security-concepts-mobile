@@ -1,6 +1,6 @@
 # adjoe_protections — prototipo
 
-Plugin Flutter y fachada Android para el laboratorio. El namespace es `io.adjoe.protections`; el mínimo de Android es API 29. Se generan bibliotecas para `armeabi-v7a` y `arm64-v8a`.
+Plugin Flutter y fachada Android para el laboratorio. El namespace es `io.adjoe.protections`; el mínimo de Android es API 24. Se generan bibliotecas para `armeabi-v7a` y `arm64-v8a`.
 
 La fachada y fuentes nativas viven en `../adjoe_security_android`, que genera el AAR Maven `io.adjoe.protections:security-android:0.1.0` sin embedding Flutter. El plugin depende de ese artefacto y no compila sus fuentes directamente. El repositorio local del ejemplo es solo para desarrollo; antes de distribuir se necesita publicar el AAR en un repositorio Maven accesible y configurar dicho repositorio en cada app consumidora. No declarar un segundo AAR local equivalente junto con la dependencia Maven, pues duplicaría clases y bibliotecas.
 

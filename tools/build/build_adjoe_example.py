@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -36,6 +37,8 @@ def main():
                         help='Build and verify experimental ARMv7 integrity references')
     parser.add_argument('--allow-unavailable-armv7', action='store_true',
                         help='Explicitly accept unavailable ARMv7 integrity for AAB checks')
+    parser.add_argument('--compat', type=pathlib.Path, default=SDK / 'compat.versions.toml',
+                        help='TOML file with the consumer compatibility levels')
     args = parser.parse_args()
     if args.allow_unavailable_armv7 and not args.check_aab:
         parser.error('--allow-unavailable-armv7 requires --check-aab')
@@ -43,6 +46,17 @@ def main():
         parser.error('--enable-armv7 and --allow-unavailable-armv7 are mutually exclusive')
     policy = args.policy.resolve(strict=True)
     openssl = args.openssl_dir.resolve(strict=True)
+    compat = args.compat.resolve(strict=True)
+    # Flat `name = "value"` entries; avoids tomllib, which needs Python 3.11.
+    levels = dict(re.findall(r'^\s*(\w+)\s*=\s*"([^"]*)"', compat.read_text(), re.M))
+    if not levels.get('minSdk', '').isdigit():
+        parser.error('compat file needs a numeric minSdk')
+    api_file = openssl / 'android-api.txt'
+    if not api_file.exists():
+        print('WARNING: OpenSSL has no android-api.txt; its Android API level is unknown. '
+              'Rebuild it with build_android_openssl.sh.', file=sys.stderr, flush=True)
+    elif int(api_file.read_text()) > int(levels['minSdk']):
+        parser.error(f"OpenSSL targets API {api_file.read_text().strip()}, above minSdk {levels['minSdk']}")
     output = args.output_dir.resolve()
     if output.exists() and any(output.iterdir()):
         parser.error('output-dir must be empty')
@@ -56,7 +70,7 @@ def main():
     run(sys.executable, SCRIPTS / 'generate_embedded_ca.py', policy, '--output', header)
 
     def aar(reference_dir, armv7_reference_dir=''):
-        run(GRADLE, '-p', SDK, f'-PadjoeOpenSslDir={openssl}',
+        run(GRADLE, '-p', SDK, f'-PadjoeCompat={compat}', f'-PadjoeOpenSslDir={openssl}',
             f'-PadjoeCaHeader={header}', f'-PadjoeIntegrityReferenceDir={reference_dir}',
             f'-PadjoeArmv7IntegrityReferenceDir={armv7_reference_dir}',
             'publishReleasePublicationToLocalSdkRepository')
@@ -117,6 +131,7 @@ def main():
     record = {'schemaVersion': 1, 'appId': args.app_id, 'appVariant': 'release',
               'aarVariant': 'release', 'integrityAbis': ['arm64-v8a'] + (['armeabi-v7a'] if args.enable_armv7 else []),
               'includedAbis': ['arm64-v8a', 'armeabi-v7a'],
+              'compat': levels,
               'aarSha256': hashlib.sha256(final_aar.read_bytes()).hexdigest(),
               'apkSha256': hashlib.sha256(APK.read_bytes()).hexdigest(),
               'policyManifestSha256': hashlib.sha256(policy.read_bytes()).hexdigest(),

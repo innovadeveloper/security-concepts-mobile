@@ -14,6 +14,31 @@ Resultados de laboratorio, no certificación para producción. `CLEAR` y `MATCH`
 | Samsung A05 R92X627Z55Z | `build-004` instalado ARM64. Policy v5 sembrada manualmente en `no_backup/`. **WireGuard debe estar detenido** durante las pruebas (con él activo el TLS nativo da `NETWORK_ERROR`). Frida detenido; DenyList revertida al estado inicial. |
 | AVD | Al limpiar el proxy global de una prueba se borró también la lista de exclusión global sin registrar su valor anterior. |
 
+## Validación en API 24 (30/12/2026)
+
+Build API 24 (`compat.versions.toml`: minSdk 24, consumerMinCompileSdk 31, jvmTarget 1.8, kotlinMetadata 1.6.0), OpenSSL recompilado para API 24, dos pasadas ARM64+ARMv7, `kStartupNetworkErrorAction=1` (NOTIFY_APP), clave de firma = la de `build-003` (coincide con `valid-v5` del endpoint en vivo). Consumidor de prueba Java puro (AGP 7.0.0, Gradle 7.2, JDK 11, `minSdk 24`) contra el AAR; `.so` idénticas byte a byte entre AAR y APK. Equipo: Samsung A05 SM-A055M (R9WW70LL5AX), Android 15 API 35, Magisk (su→magisk), arm64-v8a.
+
+| Bloque | Resultado |
+|---|---|
+| A1 PACKAGE_IDENTITY | `CLEAR` con paquete+firma esperados; `DETECTED/IDENTITY_DIFFERENT` al re-firmar (emulador) |
+| A2 ROOT_SU_PATH | `DETECTED/ARTIFACT_PRESENT` (`/system/bin/su`→magisk) |
+| A3 ANDROID_DEBUG_BUILD | `CLEAR` (`user`) |
+| A4 TRACER_PID | `CLEAR`→`DETECTED/TRACER_PRESENT` con ptrace real adjunto→`CLEAR` al soltar |
+| A5 FRIDA_MODULE_MARKERS | `CLEAR`→`DETECTED` con frida-server 17.31.1 attach→`CLEAR`; evadido por hluda 16.1.11 (E1) |
+| A6 WRITABLE_EXEC_MAPPINGS | `DETECTED` con frida-server 17 y con hluda 16 (capta la evasión E1) |
+| A7 PRIVATE_EXEC_MEMFD | `DETECTED` con frida-server 17 |
+| A8 EMULATOR_BUILD_MARKERS | `CLEAR` en el equipo físico |
+| A9–A11 red | `CLEAR` (sin VPN ni proxy) |
+| B1 FUNCTION_CODE (F06) | base `MATCH`; byte alterado → `MISMATCH`; restaurado → `MATCH` |
+| B2 EXECUTABLE_SEGMENTS (F07) | base `MATCH`; byte alterado → `MISMATCH`; restaurado → `MATCH` |
+| B3 GOT_REFERENCES (F08) | base `MATCH`; slot clock_gettime→open → `MISMATCH`; restaurado → `MATCH` |
+| C1/C2 TLS | pin válido `PIN_MATCH`; pin distinto `PIN_MISMATCH` (CA compilada); CA distinta `TLS_OR_CERTIFICATE_ERROR` (emulador) |
+| D1 CONTINUE | gate `ALLOWED/PINNING_VERIFIED` online contra el endpoint real |
+| D2 CLOSE_ACTIVITY | `POLICY_NOT_STORED`/pin fallido → `CLOSE_ACTIVITY` (emulador) |
+| D3 NOTIFY_APP | sin red con build NOTIFY → `BLOCKED/NETWORK_ERROR/action=NOTIFY_APP` |
+
+Sin regresión frente a `build-003/004` (API 29). E2 (DenyList) y E5 (hook de resultados vía JNI) no se repitieron: no hubo cambios de código nativo que los afecten; siguen como en la evidencia del 29/12. El código C++ no cambió (recompilación para API 24); los cambios Kotlin fueron Base64/timestamp sin `java.time`/`java.util.Base64` y lectura de firmantes por `GET_SIGNATURES` en API<28. Dispositivo restaurado: SELinux enforcing, frida/hluda detenidos, red activa, DenyList intacta. Queda instalado el consumidor de prueba `io.t.consumer` y `/data/local/tmp/tracer`.
+
 ## Matriz de equipos
 
 | Equipo | Android | ABI app | Root | Builds y fechas |
@@ -86,7 +111,8 @@ Rastros de hluda observados en el A05 (candidatos a nuevas señales, ver [08](08
 
 | # | Evasión | Resultado | Señales afectadas | Cobertura actual |
 |---|---|---|---|---|
-| E1 | Frida parchado `hluda-server` 17.31.1 | Evade `FRIDA_MODULE_MARKERS` | `FRIDA_MODULE_MARKERS` → `CLEAR` | **Cubierto**: `WRITABLE_EXEC_MAPPINGS` y `PRIVATE_EXEC_MEMFD` detectan hluda (3+3 en attach, 5+7 en spawn) |
+| E1 | Frida parchado `hluda-server` 16.1.11 | Evade `FRIDA_MODULE_MARKERS` | `FRIDA_MODULE_MARKERS` → `CLEAR` | **Cubierto**: `WRITABLE_EXEC_MAPPINGS` y `PRIVATE_EXEC_MEMFD` detectan hluda (3+3 en attach, 5+7 en spawn) |
+| E1b | Frida parchado con **Frida-Patcher** (`fpserver`, oficial 17.31.1 + `--patch-signatures --patch-rpc`), attach a `io.t.consumer` | Evade `FRIDA_MODULE_MARKERS` | `FRIDA_MODULE_MARKERS` → `CLEAR` | **Cubierto** (reproducido 30/12/2026, A05 ARM64): base limpia w0–w3 todo `CLEAR`; durante el attach `WRITABLE_EXEC_MAPPINGS`→`DETECTED` (w4) y `PRIVATE_EXEC_MEMFD`→`DETECTED` (w5), `FRIDA_MODULE_MARKERS` sigue `CLEAR`; al soltar vuelve a `CLEAR` (w16+). `INTEG=MATCH` siempre. El propio reporte de cobertura de `fridapatch` marca `anon-exec-mappings`/`exec-page-perms`/`named-pipe-fd-scan` como *NOT COVERED* por el parche de binario. Confirma E1 con método reproducible (Método 1 del [11 Anexo A](11-plan-de-pruebas-dispositivo.md)). |
 | E2 | Magisk DenyList sobre la app | Root oculto | `ROOT_SU_PATH` → `CLEAR` (0/4 paths) | **Gap documentado**: DenyList oculta su paths. Señal útil como contexto; ausencia no es limpieza. Ver SW-208. |
 | E3 | Frida no deja trazador ptrace | `TRACER_PID` no detecta Frida | `TRACER_PID` → `CLEAR` con Frida conectado | **Esperado y documentado**: señal cubre solo ptrace real, no Frida. |
 | E4 | Spawn mode (inyección temprana) | Frida inyectado antes del primer check | Todas | **Detectado**: las 3 señales maps disparan en spawn (`frida_markers=7, rwxp=5, memfd=7`). Gate sigue pasando (Frida no afecta TLS nativo en attach). |

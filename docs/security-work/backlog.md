@@ -5,7 +5,7 @@
 ## Fase 0 — Contrato y decisiones ([01](01-alcance-y-piloto.md), [02](02-contrato-y-reglas.md))
 
 - [~] **SW-001** Inventario de apps, operaciones, distribución, ABIs y dispositivos. Piloto: BeexAPP + BeexPaymentWebApi. *Falta:* protocolo y cliente por canal (HTTPS, WSS, MQTT/TLS), ACL del broker, variante de producción.
-- [~] **SW-002** Nombre `adjoe`, namespace `io.adjoe.protections`, mínimo Android 10 (API 29). *Falta:* política de versiones, matriz de dispositivos y **prueba real en Android 10**.
+- [~] **SW-002** Nombre `adjoe`, namespace `io.adjoe.protections`, mínimo Android 7.0 (API 24; antes API 29). *Falta:* política de versiones, matriz de dispositivos y **prueba real en Android 10**.
 - [~] **SW-003** Contratos Kotlin/Dart/C. Diseño aprobado; implementación parcial (sin motivo, plazo, `requestId` ni ABI C pública).
 - [~] **SW-004** Estados y razones implementados con observabilidad por check. *Falta:* `observedAtMonotonicMs` y cierre de criterios del contrato.
 - [~] **SW-005** Política del piloto aprobada. *Falta:* retención, responsables, soporte, umbrales.

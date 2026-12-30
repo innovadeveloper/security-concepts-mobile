@@ -9,7 +9,6 @@ import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
 import java.security.MessageDigest
-import java.time.Instant
 
 /** Collects local observations; they are not proof of app authenticity. */
 class SecuritySdk(context: Context) {
@@ -48,11 +47,15 @@ class SecuritySdk(context: Context) {
         check(initialized) { "NOT_INITIALIZED" }
         val started = android.os.SystemClock.elapsedRealtime()
         val identity = try {
+            val modern = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+            // API 24-27 only offers GET_SIGNATURES, which returns every current signer.
             val info = appContext.packageManager.getPackageInfo(
-                appContext.packageName, PackageManager.GET_SIGNING_CERTIFICATES
+                appContext.packageName,
+                if (modern) PackageManager.GET_SIGNING_CERTIFICATES else PackageManager.GET_SIGNATURES
             )
-            val signing = info.signingInfo ?: error("SIGNING_INFO_MISSING")
-            val current = signing.apkContentsSigners ?: error("SIGNERS_MISSING")
+            val current = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                (info.signingInfo ?: error("SIGNING_INFO_MISSING")).apkContentsSigners
+            } else info.signatures) ?: error("SIGNERS_MISSING")
             if (current.isEmpty()) error("SIGNERS_MISSING")
             val digests = current.map { signature ->
                 MessageDigest.getInstance("SHA-256").digest(signature.toByteArray())
@@ -60,20 +63,20 @@ class SecuritySdk(context: Context) {
             }
             val configured = expectedPackage != null && expectedSigners != null
             val matches = configured && appContext.packageName == expectedPackage && digests.toSet() == expectedSigners
-                mapOf(
-                    "checkId" to "PACKAGE_IDENTITY", "status" to if (!configured) "UNAVAILABLE" else if (matches) "CLEAR" else "DETECTED",
-                    "reasonCode" to if (!configured) "EXPECTED_IDENTITY_NOT_CONFIGURED" else if (matches) "NOT_OBSERVED" else "IDENTITY_DIFFERENT",
-                    "observability" to if (configured) "COMPLETE" else "PARTIAL", "source" to "PackageManager",
-                    "durationMs" to (android.os.SystemClock.elapsedRealtime() - started),
-                    "observation" to mapOf(
-                        "packageName" to appContext.packageName,
-                        "versionName" to (info.versionName ?: ""),
-                        "versionCode" to info.longVersionCode,
-                        "currentSignerSha256" to digests,
-                        "multipleSigners" to signing.hasMultipleSigners(),
-                        "androidApi" to Build.VERSION.SDK_INT
-                    )
+            mapOf(
+                "checkId" to "PACKAGE_IDENTITY", "status" to if (!configured) "UNAVAILABLE" else if (matches) "CLEAR" else "DETECTED",
+                "reasonCode" to if (!configured) "EXPECTED_IDENTITY_NOT_CONFIGURED" else if (matches) "NOT_OBSERVED" else "IDENTITY_DIFFERENT",
+                "observability" to if (configured) "COMPLETE" else "PARTIAL", "source" to "PackageManager",
+                "durationMs" to (android.os.SystemClock.elapsedRealtime() - started),
+                "observation" to mapOf(
+                    "packageName" to appContext.packageName,
+                    "versionName" to (info.versionName ?: ""),
+                    "versionCode" to (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()),
+                    "currentSignerSha256" to digests,
+                    "multipleSigners" to (current.size > 1),
+                    "androidApi" to Build.VERSION.SDK_INT
                 )
+            )
         } catch (e: Exception) {
             mapOf(
                 "checkId" to "PACKAGE_IDENTITY", "status" to "ERROR",
@@ -389,7 +392,7 @@ class SecuritySdk(context: Context) {
 
     private fun recordPinningCheck(key: String, host: String?, status: String, reasonCode: String) {
         val previous = pinningRecords[key]
-        val checkedAt = Instant.now().toString()
+        val checkedAt = utcTimestamp(System.currentTimeMillis())
         pinningRecords[key] = PinningRecord(
             key = key,
             host = host ?: previous?.host,

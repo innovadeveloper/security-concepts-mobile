@@ -15,6 +15,9 @@ SDK Android (`io.adjoe.protections`) con plugin Flutter para proteger apps propi
 | 06 | [Guía de laboratorio](06-guia-laboratorio.md) | Preparar la Mac, `~/adjoe-lab`, construir, instalar por ABI, pruebas, endpoint, root/Frida, limpieza. |
 | 07 | [Evidencias](07-evidencias.md) | Resultados por equipo y tema; estado actual del endpoint y de las claves. |
 | 08 | [Siguiente sesión: evasiones](08-siguiente-sesion-evasiones.md) | Plan para validar y contrarrestar Frida parchado, DenyList, inyección temprana y falsificación. |
+| 09 | [Capacidades y casos de uso](09-capacidades-y-casos-de-uso.md) | Qué cubre el SDK y cómo se aplica en escenarios reales. |
+| 10 | [Guía de build e integración](10-guia-build-e-integracion.md) | Entorno, OpenSSL, manifiesto, build de dos pasadas, compatibilidad (`compat.versions.toml`), integración Android/Flutter, distribución. |
+| 11 | [Plan de pruebas en dispositivo](11-plan-de-pruebas-dispositivo.md) | Procedimiento reproducible de los bloques A–D sobre un APK consumidor, con arnés, Frida/ptrace y alteración de integridad. |
 
 ## Resumen del estado (28/12/2026)
 

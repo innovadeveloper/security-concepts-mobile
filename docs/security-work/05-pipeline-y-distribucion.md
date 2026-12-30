@@ -20,7 +20,7 @@ Hoy el AAR se publica en Maven **local** (`packages/adjoe_security_android/build
 | Cotejo de artefactos | `verify_adjoe_apk.py`, `verify_adjoe_splits.py`, `verify_adjoe_aab.py`, `verify_adjoe_apks.py`, `verify_adjoe_install_set.py`, `verify_adjoe_device_apks.py`, `verify_adjoe_delivery.py` | ARM64 completo; ARMv7 en APK/splits/AAB, no en conjuntos de entrega. |
 | Política remota | `create_signed_policy.py`, `create_lab_pin_payload.py`, `sign_lab_update.py` | Laboratorio; falta flujo operativo con gestión de claves. |
 | Orquestación | `build_adjoe_example.py` | Prototipo para el ejemplo Flutter. |
-| OpenSSL Android | `build_android_openssl.sh` | OpenSSL 3.5.10 con digest fijado, API 29, ambas ABI. |
+| OpenSSL Android | `build_android_openssl.sh` | OpenSSL 3.5.10 con digest fijado, API 24 por defecto, ambas ABI. |
 | Pruebas de host | `test_*.py` | Firma, HTTP, política, almacenamiento, generador. |
 
 `tools/lab/` es laboratorio de pruebas autorizadas; no se necesita para generar el SDK.
